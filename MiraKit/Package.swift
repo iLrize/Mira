@@ -25,6 +25,7 @@ let package = Package(
         .library(name: "MiraNetwork", targets: ["MiraNetwork"]),
         .library(name: "MiraStorage", targets: ["MiraStorage"]),
         .library(name: "MiraUI", targets: ["MiraUI"]),
+        .library(name: "FeatureAccounts", targets: ["FeatureAccounts"]),
     ],
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.0.0")
@@ -40,6 +41,12 @@ let package = Package(
         .target(
             name: "MiraUI",
             dependencies: ["MiraDomain"],
+            resources: [.process("Resources")],
+            swiftSettings: uiSettings
+        ),
+        .target(
+            name: "FeatureAccounts",
+            dependencies: ["MiraDomain", "MiraNetwork", "MiraUI"],
             resources: [.process("Resources")],
             swiftSettings: uiSettings
         ),

@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    name: Format Lint & Swift Tests
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check Swift formatting
+        run: |
+          xcrun swift-format lint \
+            --configuration .swift-format \
+            --strict \
+            --recursive \
+            Mira MiraKit
+
+      - name: Run MiraKit Swift Testing suites
+        working-directory: MiraKit
+        run: swift test
+
+  build-ios:
+    name: Build iOS Targets
+    runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        scheme: [Mira]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build ${{ matrix.scheme }} (Release, generic iOS)
+        run: |
+          xcodebuild \
+            -project Mira.xcodeproj \
+            -scheme "${{ matrix.scheme }}" \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            CODE_SIGNING_ALLOWED=NO \
+            build

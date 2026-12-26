@@ -1,0 +1,158 @@
+import FeatureAccounts
+import Foundation
+import MiraDomain
+import MiraUI
+import SwiftUI
+
+/// 「设置」Tab 根视图，组合账号管理、通知与自动化、诊断日志及关于信息。
+struct SettingsRootView: View {
+    @Bindable var accountsViewModel: AccountsViewModel
+    let authService: AccountAuthService
+    let extraAuthFlows: [any AuthFlowPresenting]
+    let accountService: AccountService
+    let buildVariantName: String
+    let onAccountsChanged: @MainActor () -> Void
+
+    @State private var showingAddAccount = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                accountsSection
+                advancedSection
+                aboutSection
+            }
+            .miraCompactTabTitle(String(localized: .tabSettings))
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        showingAddAccount = true
+                    } label: {
+                        Label(.settingsAccountsAdd, systemImage: "plus")
+                    }
+                }
+            }
+            .sheet(isPresented: $showingAddAccount) {
+                AddAccountSheet(
+                    authService: authService,
+                    extraAuthFlows: extraAuthFlows,
+                    accountService: accountService
+                ) {
+                    onAccountsChanged()
+                }
+            }
+            .task {
+                await accountsViewModel.reload()
+            }
+        }
+    }
+
+    private var accountsSection: some View {
+        Section(.settingsAccountsHeader) {
+            if accountsViewModel.sessions.isEmpty {
+                Button(.welcomeAddFirstAccount) {
+                    showingAddAccount = true
+                }
+            } else {
+                ForEach(accountsViewModel.sessions) { session in
+                    NavigationLink {
+                        AccountDetailView(
+                            session: session,
+                            roles: accountsViewModel.rolesByAccount[session.id] ?? [],
+                            templates: accountsViewModel.templates,
+                            authService: authService,
+                            accountService: accountService,
+                            onRefreshRoles: {
+                                await accountsViewModel.refreshRoles(for: session.id)
+                                onAccountsChanged()
+                            },
+                            onUpdateAlias: { alias in
+                                await accountsViewModel.updateAlias(alias, for: session.id)
+                                onAccountsChanged()
+                            },
+                            onReissueFingerprint: {
+                                await accountsViewModel.reissueFingerprint(for: session.id)
+                                onAccountsChanged()
+                            },
+                            onApplyTemplate: { template in
+                                await accountsViewModel.applyTemplate(template, to: session.id)
+                                onAccountsChanged()
+                            },
+                            onRemoveAccount: {
+                                await accountsViewModel.removeAccount(id: session.id)
+                                onAccountsChanged()
+                            },
+                            onUpgraded: {
+                                onAccountsChanged()
+                            }
+                        )
+                    } label: {
+                        accountRow(session)
+                    }
+                }
+            }
+        }
+    }
+
+    private var advancedSection: some View {
+        Section(.settingsAdvancedHeader) {
+            NavigationLink {
+                DeviceTemplatesView(
+                    templates: accountsViewModel.templates,
+                    onSaveTemplate: { template in
+                        await accountsViewModel.saveCustomTemplate(template)
+                    },
+                    onDeleteTemplate: { templateID in
+                        await accountsViewModel.deleteCustomTemplate(id: templateID)
+                    }
+                )
+            } label: {
+                LabeledContent(
+                    String(localized: .settingsDeviceTemplates),
+                    value: String(localized: .settingsDeviceTemplatesCount(accountsViewModel.templates.count))
+                )
+            }
+
+            NavigationLink(String(localized: .settingsDiagnostics)) {
+                DiagnosticsView(configVersion: accountsViewModel.configVersion)
+            }
+
+        }
+    }
+
+    private var aboutSection: some View {
+        Section(.settingsAboutHeader) {
+            LabeledContent(String(localized: .settingsAboutVersion), value: appVersionSummary)
+                .miraMonospacedMetric()
+        }
+    }
+
+    private var appVersionSummary: String {
+        let info = Bundle.main.infoDictionary
+        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+        let buildNumber = info?["CFBundleVersion"] as? String ?? "1"
+        let variantSuffix = buildVariantName == "Mira" ? "" : " · Direct"
+        return "\(shortVersion) (\(buildNumber))\(variantSuffix)"
+    }
+
+    private func accountRow(_ session: AccountSession) -> some View {
+        let roleCount = accountsViewModel.rolesByAccount[session.id]?.count ?? 0
+        let tierText =
+            session.credentialTier == .fullSToken
+            ? String(localized: .settingsTierFull) : String(localized: .settingsTierWeb)
+        let regionTag = DomainDisplayFormatter.regionName(session.region)
+        let extraRegion = session.regionContext.osPassportRegion.map { " · \($0.rawValue)" } ?? ""
+
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: MiraSpacing.xSmall) {
+                StatusBadge(regionTag, tone: session.region == .cn ? .accent : .neutral)
+                Text(session.effectiveDisplayName)
+                    .font(.body.weight(.medium))
+            }
+            Text(.settingsAccountSubtitle(tierText, extraRegion, roleCount))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 2)
+    }
+}
