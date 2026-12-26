@@ -1,0 +1,62 @@
+// swift-tools-version: 6.4
+import PackageDescription
+
+/// L0/L1 层保持 nonisolated + Sendable，避免网络、存储与测试代码隐式绑死在主线程；
+/// 配合 NonisolatedNonsendingByDefault 减少不必要的线程切换，重计算由调用点显式标 @concurrent。
+let coreSettings: [SwiftSetting] = [
+    .swiftLanguageMode(.v6),
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+]
+
+/// L2/L3 UI 与 Feature 层默认隔离到 MainActor，降低 SwiftUI 视图与状态模型的并发样板代码。
+let uiSettings: [SwiftSetting] = [
+    .swiftLanguageMode(.v6),
+    .defaultIsolation(MainActor.self),
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+    .enableUpcomingFeature("InferIsolatedConformances"),
+]
+
+let package = Package(
+    name: "MiraKit",
+    defaultLocalization: "zh-Hans",
+    platforms: [.iOS(.v26), .macOS(.v26)],
+    products: [
+        .library(name: "MiraDomain", targets: ["MiraDomain"]),
+        .library(name: "MiraNetwork", targets: ["MiraNetwork"]),
+        .library(name: "MiraStorage", targets: ["MiraStorage"]),
+        .library(name: "MiraUI", targets: ["MiraUI"]),
+    ],
+    dependencies: [
+        .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.0.0")
+    ],
+    targets: [
+        .target(name: "MiraDomain", swiftSettings: coreSettings),
+        .target(name: "MiraNetwork", dependencies: ["MiraDomain"], swiftSettings: coreSettings),
+        .target(
+            name: "MiraStorage",
+            dependencies: ["MiraDomain", .product(name: "GRDB", package: "GRDB.swift")],
+            swiftSettings: coreSettings
+        ),
+        .target(
+            name: "MiraUI",
+            dependencies: ["MiraDomain"],
+            resources: [.process("Resources")],
+            swiftSettings: uiSettings
+        ),
+        .testTarget(
+            name: "MiraDomainTests",
+            dependencies: ["MiraDomain"],
+            swiftSettings: coreSettings
+        ),
+        .testTarget(
+            name: "MiraStorageTests",
+            dependencies: ["MiraDomain", "MiraStorage"],
+            swiftSettings: coreSettings
+        ),
+        .testTarget(
+            name: "MiraNetworkTests",
+            dependencies: ["MiraDomain", "MiraNetwork", "MiraStorage"],
+            swiftSettings: coreSettings
+        ),
+    ]
+)
