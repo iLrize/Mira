@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Native Git pre-commit hook: formats fully staged Swift files in place and runs .swift-format lint.
+# Enable once per clone: git config core.hooksPath .githooks
+
+ROOT_DIR="$(git rev-parse --show-toplevel)"
+CONFIG_FILE="${ROOT_DIR}/.swift-format"
+
+if [[ ! -f "${CONFIG_FILE}" ]]; then
+  exit 0
+fi
+
+STAGED_SWIFT=()
+while IFS= read -r -d '' file; do
+  STAGED_SWIFT+=("${file}")
+done < <(git diff --cached --name-only -z --diff-filter=ACM -- '*.swift')
+
+if [[ ${#STAGED_SWIFT[@]} -eq 0 ]]; then
+  exit 0
+fi
+
+FORMAT_CMD=()
+if command -v xcrun >/dev/null 2>&1 && xcrun --find swift-format >/dev/null 2>&1; then
+  FORMAT_CMD=(xcrun swift-format)
+elif command -v swift-format >/dev/null 2>&1; then
+  FORMAT_CMD=(swift-format)
+elif command -v swift >/dev/null 2>&1 && swift format --help >/dev/null 2>&1; then
+  FORMAT_CMD=(swift format)
+else
+  echo "pre-commit: swift-format not found on PATH; skipping automatic formatting." >&2
+  exit 0
+fi
+
+FULL_STAGED_REL=()
+FULL_STAGED_ABS=()
+PARTIAL_STAGED=()
+for rel in "${STAGED_SWIFT[@]}"; do
+  if git diff --quiet -- "${rel}"; then
+    FULL_STAGED_REL+=("${rel}")
+    FULL_STAGED_ABS+=("${ROOT_DIR}/${rel}")
+  else
+    PARTIAL_STAGED+=("${rel}")
+  fi
+done
+
+if [[ ${#PARTIAL_STAGED[@]} -gt 0 ]]; then
+  echo "pre-commit: skipping partially staged file(s) to avoid staging unstaged hunks:" >&2
+  printf '  %s\n' "${PARTIAL_STAGED[@]}" >&2
+fi
+
+if [[ ${#FULL_STAGED_ABS[@]} -gt 0 ]]; then
+  "${FORMAT_CMD[@]}" format --configuration "${CONFIG_FILE}" --in-place "${FULL_STAGED_ABS[@]}"
+  git add -- "${FULL_STAGED_REL[@]}"
+  "${FORMAT_CMD[@]}" lint --configuration "${CONFIG_FILE}" --strict "${FULL_STAGED_ABS[@]}"
+fi
