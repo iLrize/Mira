@@ -134,7 +134,7 @@ public nonisolated enum ErrorPresentationMapper {
                 recoveryAction: nil,
                 diagnosticCode: code
             )
-        case .captchaCancelled:
+        case .captchaCancelled, .captchaRequiredInBackground:
             return ErrorPresentation(
                 title: String(localized: .errorCaptchaNeededTitle),
                 message: String(localized: .errorCaptchaNeededMessage),
@@ -178,6 +178,13 @@ public nonisolated enum ErrorPresentationMapper {
                 title: String(localized: .errorAgeGateTitle),
                 message: String(localized: .errorAgeGateMessage),
                 recoveryAction: .openOfficialSite(.os),
+                diagnosticCode: code
+            )
+        case .alreadyCheckedIn:
+            return ErrorPresentation(
+                title: String(localized: .errorAlreadySignedTitle),
+                message: String(localized: .errorAlreadySignedMessage),
+                recoveryAction: nil,
                 diagnosticCode: code
             )
         case .noGameRole:

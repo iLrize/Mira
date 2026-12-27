@@ -30,6 +30,7 @@ public enum MiraError: Error, Sendable, Equatable, Hashable, CustomDebugStringCo
     case signatureInvalid
 
     case captchaCancelled
+    case captchaRequiredInBackground
     case captchaFailed
     case verificationCancelled
     case riskVerificationRequired(VerificationPayload)
@@ -38,6 +39,7 @@ public enum MiraError: Error, Sendable, Equatable, Hashable, CustomDebugStringCo
     case accountRestricted(AccountRestrictionReason, retcode: Int)
     case ageGateBlocked(retcode: Int)
 
+    case alreadyCheckedIn
     case noGameRole
     case deviceFPMissing
 
@@ -64,12 +66,14 @@ public enum MiraError: Error, Sendable, Equatable, Hashable, CustomDebugStringCo
         case .rateLimited: "API_RATE_LIMITED"
         case .signatureInvalid: "API_DS_INVALID"
         case .captchaCancelled: "RISK_CAPTCHA_CANCELLED"
+        case .captchaRequiredInBackground: "RISK_CAPTCHA_BACKGROUND"
         case .captchaFailed: "RISK_CAPTCHA_FAILED"
         case .verificationCancelled: "RISK_VERIFY_CANCELLED"
         case .riskVerificationRequired(let payload): "RISK_VERIFY_\(payload.retcode)"
         case .riskRetryExceeded: "RISK_RETRY_EXCEEDED"
         case .accountRestricted(_, let retcode): "AUTH_RESTRICTED_\(retcode)"
         case .ageGateBlocked(let retcode): "AUTH_AGE_GATE_\(retcode)"
+        case .alreadyCheckedIn: "CHECKIN_ALREADY_SIGNED"
         case .noGameRole: "BIZ_NO_GAME_ROLE"
         case .deviceFPMissing: "DEVICE_FP_MISSING"
         case .storageUnavailable: "STORAGE_UNAVAILABLE"

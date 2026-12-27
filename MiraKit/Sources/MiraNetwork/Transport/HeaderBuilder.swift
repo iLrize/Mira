@@ -80,12 +80,63 @@ public enum HeaderBuilder {
                 }
             }
 
+        case .checkin:
+            // H5 / 战绩 / 签到请求固定携带 client_type = 5 与 App 签发的 device_fp 以匹配 4X/OSX4 盐并降低风控。
+            headers["x-rpc-client_type"] = "5"
+            headers["x-rpc-app_version"] = bundle.appVersion
+            headers["x-rpc-device_id"] = device?.bbsDeviceID ?? UUID().uuidString.lowercased()
+            if !deviceFP.isEmpty {
+                headers["x-rpc-device_fp"] = deviceFP
+            }
+            if endpoint.region == .cn {
+                headers["Referer"] = "https://act.mihoyo.com/"
+                headers["Origin"] = "https://act.mihoyo.com"
+                headers["User-Agent"] = h5UserAgent(
+                    region: .cn,
+                    platform: platform,
+                    sysVersion: sysVersion,
+                    deviceModel: deviceModel,
+                    appVersion: bundle.appVersion
+                )
+            } else {
+                headers["Referer"] = "https://act.hoyolab.com/"
+                headers["Origin"] = "https://act.hoyolab.com"
+                let osLang = MiHoYoAPILang.apiLang(for: .os)
+                headers["x-rpc-language"] = osLang
+                headers["User-Agent"] = h5UserAgent(
+                    region: .os,
+                    platform: platform,
+                    sysVersion: sysVersion,
+                    deviceModel: deviceModel,
+                    appVersion: bundle.appVersion
+                )
+            }
         }
 
         for (key, value) in endpoint.overrides.extraHeaders {
             headers[key] = value
         }
         return headers
+    }
+
+    /// 按账号当前设备模板平台构造匹配的 WebView UA，避免 Android `device_fp` 混搭 iPhone UA 触发 10041 风控。
+    private static func h5UserAgent(
+        region: AccountRegion,
+        platform: DevicePlatform,
+        sysVersion: String,
+        deviceModel: String,
+        appVersion: String
+    ) -> String {
+        let appTag = region == .cn ? "miHoYoBBS/\(appVersion)" : "HoYoLAB/\(appVersion)"
+        switch platform {
+        case .ios:
+            let osUnderscore = sysVersion.replacingOccurrences(of: ".", with: "_")
+            return "Mozilla/5.0 (iPhone; CPU iPhone OS \(osUnderscore) like Mac OS X) AppleWebKit/605.1.15 "
+                + "(KHTML, like Gecko) \(appTag)"
+        case .android:
+            return "Mozilla/5.0 (Linux; Android \(sysVersion); \(deviceModel)) AppleWebKit/537.36 "
+                + "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 \(appTag)"
+        }
     }
 
     /// 对齐 OS Android 官方规范：清洗 >127 非 ASCII 字符为空格，防止请求头编码异常。

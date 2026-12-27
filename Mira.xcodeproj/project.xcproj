@@ -66,6 +66,9 @@
           "product-name": "FeatureAccounts",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "product-name": "FeatureCheckin",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "MiraDomain",
           "build-phase": { "build-phase": "frameworks" },
         }, {
@@ -129,6 +132,9 @@
       "package-product-members": [
         {
           "product-name": "FeatureAccounts",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "FeatureCheckin",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "product-name": "MiraAuthDirect",

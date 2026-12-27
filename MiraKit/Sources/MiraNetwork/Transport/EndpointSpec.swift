@@ -11,12 +11,15 @@ public enum RequestProfile: Sendable, Hashable {
     case deviceFP
     case porte
     case appNative
+    case checkin
 }
 
 /// 逻辑主机标识，由 `CoreTransportExecutor` 按区服与 OS `passportRegion` 统一解析为真实 URL。
 public enum EndpointHost: Sendable, Hashable {
     case passport
+    case bbs
     case takumi
+    case checkin
     case accountOS
     case osTakumiLegacy
 
@@ -30,10 +33,18 @@ public enum EndpointHost: Sendable, Hashable {
             case .us: return "https://passport-api-us.hoyoverse.com"
             case .eu: return "https://passport-api-eu.hoyoverse.com"
             }
+        case (.bbs, .cn):
+            return "https://bbs-api.miyoushe.com"
+        case (.bbs, .os):
+            return "https://bbs-api-os.hoyolab.com"
         case (.takumi, .cn):
             return "https://api-takumi.mihoyo.com"
         case (.takumi, .os):
             return "https://sg-public-api.hoyolab.com"
+        case (.checkin, .cn):
+            return "https://api-takumi.mihoyo.com"
+        case (.checkin, .os):
+            return "https://sg-act-public-api.hoyolab.com"
         case (.accountOS, _):
             return "https://api-account-os.hoyolab.com"
         case (.osTakumiLegacy, _):
@@ -137,6 +148,8 @@ public struct EndpointSpec<DTO: Decodable & Sendable>: Sendable {
             return .anonymous
         case .appNative:
             return .appSToken
+        case .checkin:
+            return .webCookie
         }
     }
 
@@ -152,6 +165,9 @@ public struct EndpointSpec<DTO: Decodable & Sendable>: Sendable {
         case .appNative:
             // OS 原生全线走 DS2，CN 原生普通接口默认 DS1（如 signIn 单独覆写为 .appDS2）。
             return region == .cn ? .appDS1 : .appDS2
+        case .checkin:
+            // CN 签到虽暂未强校验 DS，按高危头一致性原则仍附带 4X DS2；OS 签到官方无 DS。
+            return region == .cn ? .webDS2 : .unsigned
         }
     }
 

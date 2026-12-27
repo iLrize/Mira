@@ -9,6 +9,8 @@ public enum MiraLog {
     public static let auth = Logger(subsystem: subsystem, category: "auth")
     public static let risk = Logger(subsystem: subsystem, category: "risk")
     public static let storage = Logger(subsystem: subsystem, category: "storage")
+    public static let checkin = Logger(subsystem: subsystem, category: "checkin")
+    public static let intents = Logger(subsystem: subsystem, category: "intents")
     public static let ui = Logger(subsystem: subsystem, category: "ui")
 
     /// 截取内部随机 UUID 前 8 位用于日志串联，既可定位同一账号链路又不暴露真实通行证 ID。

@@ -41,4 +41,25 @@ public nonisolated enum DomainDisplayFormatter {
             return String(localized: .deviceTemplatePresetAndroid)
         }
     }
+
+    public static func checkinLogStatus(_ status: CheckinLogStatus) -> String {
+        switch status {
+        case .succeeded:
+            String(localized: .checkinLogSucceeded)
+        case .alreadySigned:
+            String(localized: .checkinLogAlreadySigned)
+        case .needsCaptcha:
+            String(localized: .checkinLogNeedsCaptcha)
+        case .failed:
+            String(localized: .checkinLogFailed)
+        }
+    }
+
+    public static func checkinNotificationMode(_ mode: CheckinNotificationMode) -> String {
+        switch mode {
+        case .all: String(localized: .notificationModeAll)
+        case .issuesOnly: String(localized: .notificationModeIssuesOnly)
+        case .off: String(localized: .notificationModeOff)
+        }
+    }
 }

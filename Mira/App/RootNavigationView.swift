@@ -1,9 +1,10 @@
 import FeatureAccounts
+import FeatureCheckin
 import MiraDomain
 import MiraUI
 import SwiftUI
 
-/// 应用根视图：绑定 `WorkspaceCoordinator`，在 0 账号时展示欢迎页，登录后进入设置与账号管理页。
+/// 应用根视图：绑定当前环境的 `WorkspaceCoordinator`、冷启动欢迎页与主工作区 Tab。
 struct RootNavigationView: View {
     @Bindable var dependencies: AppDependencies
 
@@ -19,6 +20,7 @@ private struct ActiveWorkspaceShell: View {
     @Bindable var coordinator: WorkspaceCoordinator
     let startupError: MiraError?
 
+    @State private var reloginSheetRegion: AccountRegion?
     @State private var showingWelcomeAddAccount = false
 
     private var container: AppContainer { coordinator.container }
@@ -31,19 +33,25 @@ private struct ActiveWorkspaceShell: View {
                     onAddAccount: { showingWelcomeAddAccount = true }
                 )
             } else {
-                SettingsRootView(
-                    accountsViewModel: coordinator.accountsViewModel,
-                    authService: container.accountAuthService,
-                    extraAuthFlows: container.extraAuthFlows,
-                    accountService: container.accountService,
-                    buildVariantName: container.buildVariantName,
-                    onAccountsChanged: {
-                        Task { await coordinator.refreshAfterAccountMutation() }
-                    }
-                )
+                mainTabView
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onOpenURL { url in
+            if let route = MiraDeepLink.parse(url) {
+                coordinator.openRoute(route)
+            }
+        }
+        .sheet(item: $reloginSheetRegion) { region in
+            AddAccountSheet(
+                authService: container.accountAuthService,
+                extraAuthFlows: container.extraAuthFlows,
+                accountService: container.accountService,
+                initialRegion: region
+            ) {
+                Task { await coordinator.refreshAfterAccountMutation() }
+            }
+        }
         .sheet(isPresented: $showingWelcomeAddAccount) {
             AddAccountSheet(
                 authService: container.accountAuthService,
@@ -56,5 +64,33 @@ private struct ActiveWorkspaceShell: View {
         .task {
             await coordinator.bootstrap()
         }
+    }
+
+    private var mainTabView: some View {
+        TabView(selection: $coordinator.selectedTab) {
+            Tab(String(localized: .tabToday), systemImage: "checkmark.circle", value: MiraRootTab.today) {
+                TodayView(
+                    viewModel: coordinator.todayViewModel,
+                    onReloginRequested: { region in
+                        reloginSheetRegion = region
+                    }
+                )
+            }
+
+            Tab(String(localized: .tabSettings), systemImage: "gearshape", value: MiraRootTab.settings) {
+                SettingsRootView(
+                    accountsViewModel: coordinator.accountsViewModel,
+                    notificationViewModel: coordinator.notificationSettingsViewModel,
+                    authService: container.accountAuthService,
+                    extraAuthFlows: container.extraAuthFlows,
+                    accountService: container.accountService,
+                    buildVariantName: container.buildVariantName,
+                    onAccountsChanged: {
+                        Task { await coordinator.refreshAfterAccountMutation() }
+                    }
+                )
+            }
+        }
+        .tabViewStyle(.sidebarAdaptable)
     }
 }

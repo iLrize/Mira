@@ -61,11 +61,26 @@ struct MiraStorageTests {
         )
     }
 
-    @Test("角色缓存按账号正确读写与清理")
-    func roleCacheReadWriteAndDelete() async throws {
+    @Test("签到日志与角色缓存按账号正确读写与清理")
+    func checkinLogsAndRoleCache() async throws {
         let db = try MiraDatabase.inMemory()
+        let logStore = GRDBCheckinLogStore(database: db)
         let roleStore = GRDBRoleCacheStore(database: db)
         let accountID = UUID()
+
+        try await logStore.insert(
+            CheckinLog(
+                accountID: accountID,
+                game: .genshin,
+                roleUID: "100000001",
+                roleNickname: "旅行者",
+                actionType: .sign,
+                status: .needsCaptcha,
+                errorCode: MiraError.captchaRequiredInBackground.diagnosticCode,
+                executedAt: Date()
+            )
+        )
+        #expect(try await logStore.recentLogs(limit: 10).first?.status == .needsCaptcha)
 
         let role = GameRole(
             accountID: accountID,
@@ -83,7 +98,9 @@ struct MiraStorageTests {
         try await roleStore.replaceRoles(accountID: accountID, roles: [role])
         #expect(try await roleStore.roles(accountID: accountID).count == 1)
 
+        try await logStore.deleteLogs(accountID: accountID)
         try await roleStore.deleteRoles(accountID: accountID)
+        #expect(try await logStore.recentLogs(limit: 10).isEmpty)
         #expect(try await roleStore.roles(accountID: accountID).isEmpty)
     }
 }

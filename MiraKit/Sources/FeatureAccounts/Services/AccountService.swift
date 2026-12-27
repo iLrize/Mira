@@ -26,6 +26,7 @@ public final class AccountService: Sendable {
     private let sessionStore: any SessionStoring
     private let templateStore: any DeviceTemplateStoring
     private let roleStore: any RoleCacheStoring
+    private let checkinLogStore: any CheckinLogStoring
     private let bindingService: any BindingServing
     private let deviceFPService: DeviceFPService?
     private let refreshCoordinator: SessionRefreshCoordinator?
@@ -34,6 +35,7 @@ public final class AccountService: Sendable {
         sessionStore: any SessionStoring,
         templateStore: any DeviceTemplateStoring,
         roleStore: any RoleCacheStoring,
+        checkinLogStore: any CheckinLogStoring,
         bindingService: any BindingServing,
         deviceFPService: DeviceFPService?,
         refreshCoordinator: SessionRefreshCoordinator?
@@ -41,6 +43,7 @@ public final class AccountService: Sendable {
         self.sessionStore = sessionStore
         self.templateStore = templateStore
         self.roleStore = roleStore
+        self.checkinLogStore = checkinLogStore
         self.bindingService = bindingService
         self.deviceFPService = deviceFPService
         self.refreshCoordinator = refreshCoordinator
@@ -151,6 +154,7 @@ public final class AccountService: Sendable {
     public func removeAccount(id: UUID) async throws {
         try await sessionStore.deleteSession(id: id)
         try await roleStore.deleteRoles(accountID: id)
+        try await checkinLogStore.deleteLogs(accountID: id)
         MiraLog.auth.info("Removed account=\(MiraLog.shortID(id), privacy: .public)")
     }
 

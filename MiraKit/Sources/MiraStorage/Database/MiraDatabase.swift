@@ -61,6 +61,25 @@ public final class MiraDatabase: Sendable {
         migrator.registerMigration("v1_initial") { db in
             try db.execute(
                 sql: """
+                    CREATE TABLE checkin_logs (
+                        id                 TEXT PRIMARY KEY,
+                        account_id         TEXT NOT NULL,
+                        game_id            TEXT NOT NULL,
+                        role_uid           TEXT,
+                        role_nickname      TEXT,
+                        action_type        TEXT NOT NULL,
+                        status             TEXT NOT NULL,
+                        error_code         TEXT,
+                        server_retcode     INTEGER,
+                        raw_server_message TEXT,
+                        executed_at        REAL NOT NULL
+                    );
+                    CREATE INDEX idx_checkin_logs_time ON checkin_logs (executed_at DESC);
+                    """
+            )
+
+            try db.execute(
+                sql: """
                     CREATE TABLE cached_game_roles (
                         account_id       TEXT NOT NULL,
                         account_region   TEXT NOT NULL,

@@ -136,11 +136,10 @@ struct MiraNetworkTests {
         }
         let spec = EndpointSpec<PingDTO>(
             region: .os,
-            host: .takumi,
-            path: "/binding/api/getUserGameRolesByCookieToken",
+            host: .checkin,
+            path: "/event/sol/info",
             method: .get,
-            profile: .appNative,
-            overrides: RequestOverrides(authMode: .webCookie)
+            profile: .checkin
         )
 
         try await withThrowingTaskGroup(of: String.self) { group in

@@ -47,6 +47,7 @@ public struct ProtocolVersionBundle: Sendable, Codable, Equatable, Hashable {
 public protocol ProtocolConfigProviding: Sendable {
     var configVersion: String { get async }
     func currentBundle(for region: AccountRegion) async -> ProtocolVersionBundle
+    func checkinActID(game: GameID, region: AccountRegion) async -> String?
 }
 
 /// 内置协议基线（CN `2.121.0` / OS `4.27.0`）。
@@ -89,6 +90,25 @@ public struct BundledProtocolConfig: ProtocolConfigProviding {
         switch region {
         case .cn: Self.cnBundle
         case .os: Self.osBundle
+        }
+    }
+
+    public func checkinActID(game: GameID, region: AccountRegion) async -> String? {
+        switch (game, region) {
+        case (.honkai2, .cn): "e202203291431091"
+        case (.honkai2, .os): nil
+        case (.honkai3, .cn): "e202306201626331"
+        case (.honkai3, .os): "e202110291205111"
+        case (.tearsOfThemis, .cn): "e202202251749321"
+        case (.tearsOfThemis, .os): "e202202281857121"
+        case (.genshin, .cn): "e202311201442471"
+        case (.genshin, .os): "e202102251931481"
+        case (.starRail, .cn): "e202304121516551"
+        case (.starRail, .os): "e202303301540311"
+        case (.zzz, .cn): "e202406242138391"
+        case (.zzz, .os): "e202406031448091"
+        case (.petitPlanet, .cn): "e202611241658231"
+        case (.petitPlanet, .os): "e202611201450041"
         }
     }
 }

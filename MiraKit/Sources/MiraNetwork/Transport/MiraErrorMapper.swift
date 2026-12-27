@@ -53,6 +53,8 @@ public enum MiraErrorMapper {
             return .accountRestricted(.vietnamRealnameRequired, retcode: retcode)
         case -4228 ... -4210 where region == .os:
             return .ageGateBlocked(retcode: retcode)
+        case -5003 where profile == .checkin:
+            return .alreadyCheckedIn
         case -10_002, 10_104:
             return .noGameRole
         case 10_041:

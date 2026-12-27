@@ -1,4 +1,5 @@
 import FeatureAccounts
+import FeatureCheckin
 import Foundation
 import MiraDomain
 import MiraNetwork
@@ -17,6 +18,8 @@ struct AppContainer {
     let configProvider: any ProtocolConfigProviding
     let sessionStore: any SessionStoring
     let roleStore: any RoleCacheStoring
+    let preferencesStore: any AppPreferencesStoring
+    let checkinQueueRunner: CheckinQueueRunner
     let accountService: AccountService
     let accountAuthService: AccountAuthService
     let refreshCoordinator: SessionRefreshCoordinator?
@@ -35,6 +38,7 @@ final class AppDependencies {
         let directAuthPlugin: DirectAuthPlugin
     #endif
     let keychainStore: SharedKeychainStore
+    let checkinIntentDependencies: CheckinIntentDependencies
     let startupError: MiraError?
 
     private var lastForegroundRefreshAt: Date?
@@ -92,18 +96,35 @@ final class AppDependencies {
         let deviceFPService = DeviceFPService(transport: httpClient)
         let porteAPI = PorteSessionAPI(pipeline: pipeline)
         let bindingAPI = BindingAPI(pipeline: pipeline, sessionStore: keychainStore)
+        let checkinAPI = CheckinAPI(
+            pipeline: pipeline,
+            configProvider: configProvider,
+            captchaSolver: captchaPresenter
+        )
+        let cnMissionsAPI = CNMissionsAPI(pipeline: pipeline)
+        let preferencesStore = AppGroupPreferencesStore.shared
 
         let roleStore = GRDBRoleCacheStore(database: database)
+        let checkinLogStore = GRDBCheckinLogStore(database: database)
 
         let realAccountService = AccountService(
             sessionStore: keychainStore,
             templateStore: keychainStore,
             roleStore: roleStore,
+            checkinLogStore: checkinLogStore,
             bindingService: bindingAPI,
             deviceFPService: deviceFPService,
             refreshCoordinator: refreshCoordinator
         )
         let sharedAuthService = AccountAuthService(porteAPI: porteAPI, deviceFPService: deviceFPService)
+        let realCheckinRunner = CheckinQueueRunner(
+            sessionStore: keychainStore,
+            roleStore: roleStore,
+            checkinService: checkinAPI,
+            cnMissionsService: cnMissionsAPI,
+            logStore: checkinLogStore,
+            preferencesStore: preferencesStore
+        )
 
         let buildVariantName: String
         let extraFlows: [any AuthFlowPresenting]
@@ -128,13 +149,27 @@ final class AppDependencies {
             configProvider: configProvider,
             sessionStore: keychainStore,
             roleStore: roleStore,
+            preferencesStore: preferencesStore,
+            checkinQueueRunner: realCheckinRunner,
             accountService: realAccountService,
             accountAuthService: sharedAuthService,
             refreshCoordinator: refreshCoordinator,
             extraAuthFlows: extraFlows
         )
 
+        self.checkinIntentDependencies = CheckinIntentDependencies(
+            queueRunner: realCheckinRunner,
+            preferencesStore: preferencesStore,
+            invalidateSessionCache: { [keychainStore] in
+                await keychainStore.invalidateCache()
+            }
+        )
+
         self.realCoordinator = WorkspaceCoordinator(container: self.realContainer)
+    }
+
+    func handleNotificationRoute(_ route: MiraDeepLink.Route) {
+        activeCoordinator.openRoute(route)
     }
 
     /// 前台激活节流刷新（60s 内不重复）：失效跨进程 Keychain 缓存并对具备 `fullSToken` 的账号执行静默预换票。

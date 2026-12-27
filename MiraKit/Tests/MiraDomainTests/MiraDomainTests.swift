@@ -22,7 +22,16 @@ struct MiraDomainTests {
         #expect(GameID.from(gameBiz: "hkrpg_global")?.region == .os)
     }
 
-    @Test("设备指纹三态判定计算准确")
+    @Test("GameManifest 准确约束签到、补签与工作台入口")
+    func gameManifestRules() {
+        #expect(GameManifest.supportsCheckin(game: .honkai2, in: .cn))
+        #expect(!GameManifest.supportsCheckin(game: .honkai2, in: .os))
+        #expect(!GameManifest.supportsResign(game: .genshin, in: .cn))
+        #expect(!GameManifest.supportsResign(game: .honkai3, in: .os))
+        #expect(GameManifest.supportsResign(game: .genshin, in: .os))
+    }
+
+    @Test("设备指纹三态判定与补签有效剩余次数计算准确")
     func deviceFPStatusAndResignQuota() {
         let baseDevice = AccountDeviceState(
             templateID: UUID(),
@@ -50,6 +59,9 @@ struct MiraDomainTests {
         issuedDevice.fpUpdatedAt = now
         #expect(issuedDevice.fpStatus == .issued(now))
 
+        let resign = ResignStatus(availableCount: 2, dailyRemaining: 1, monthlyRemaining: 3)
+        #expect(resign.effectiveRemaining == 2)
+        #expect(resign.canResignNow)
     }
 
     @Test("MiHoYoClock 固定按 Asia/Shanghai 零点判定签到日期，不受本地时区干扰")
@@ -76,6 +88,8 @@ struct MiraDomainTests {
         #expect(cn.h5DS2Salt == "xV8v4Qu54lUKrEYFZkJhB8cuOh9Asafs")
         #expect(os.appVersion == "4.27.0")
         #expect(os.iosDS1Salt == nil)
+        #expect(await config.checkinActID(game: .genshin, region: .cn) == "e202311201442471")
+        #expect(await config.checkinActID(game: .honkai2, region: .os) == nil)
     }
 
     @Test("AccountSession 自定义备注优先展示且空白字符自动回退默认登录标识")
