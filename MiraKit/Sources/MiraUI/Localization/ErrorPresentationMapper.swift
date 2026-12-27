@@ -71,6 +71,27 @@ public nonisolated enum ErrorPresentationMapper {
                 recoveryAction: .relogin(accountID: accountID),
                 diagnosticCode: code
             )
+        case .invalidCredentials:
+            return ErrorPresentation(
+                title: String(localized: .errorCredentialsTitle),
+                message: String(localized: .errorCredentialsMessage),
+                recoveryAction: .retry,
+                diagnosticCode: code
+            )
+        case .invalidVerificationCode:
+            return ErrorPresentation(
+                title: String(localized: .errorVerifyCodeTitle),
+                message: String(localized: .errorVerifyCodeMessage),
+                recoveryAction: .retry,
+                diagnosticCode: code
+            )
+        case .actionTicketExpired:
+            return ErrorPresentation(
+                title: String(localized: .errorTicketTitle),
+                message: String(localized: .errorTicketMessage),
+                recoveryAction: .retry,
+                diagnosticCode: code
+            )
         case .invalidCredentialFormat:
             return ErrorPresentation(
                 title: String(localized: .errorImportFormatTitle),
@@ -125,6 +146,38 @@ public nonisolated enum ErrorPresentationMapper {
                 title: String(localized: .errorCaptchaFailedTitle),
                 message: String(localized: .errorCaptchaFailedMessage),
                 recoveryAction: .retry,
+                diagnosticCode: code
+            )
+        case .verificationCancelled, .riskVerificationRequired:
+            return ErrorPresentation(
+                title: String(localized: .errorVerifyRequiredTitle),
+                message: String(localized: .errorVerifyRequiredMessage),
+                recoveryAction: .retry,
+                diagnosticCode: code
+            )
+        case .accountRestricted(let reason, _):
+            let message: String
+            switch reason {
+            case .protectiveBanResetPassword:
+                message = String(localized: .errorRestrictedResetPassword)
+            case .locked:
+                message = String(localized: .errorRestrictedLocked)
+            case .vietnamRealnameRequired:
+                message = String(localized: .errorRestrictedVnRealname)
+            case .banned, .loginRejected:
+                message = String(localized: .errorRestrictedBanned)
+            }
+            return ErrorPresentation(
+                title: String(localized: .errorRestrictedTitle),
+                message: message,
+                recoveryAction: .openOfficialSite(.cn),
+                diagnosticCode: code
+            )
+        case .ageGateBlocked:
+            return ErrorPresentation(
+                title: String(localized: .errorAgeGateTitle),
+                message: String(localized: .errorAgeGateMessage),
+                recoveryAction: .openOfficialSite(.os),
                 diagnosticCode: code
             )
         case .noGameRole:

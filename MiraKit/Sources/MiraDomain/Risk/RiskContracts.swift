@@ -71,8 +71,60 @@ public struct CaptchaSolution: Sendable, Hashable {
     }
 }
 
+/// 从 `x-rpc-verify` 提取的风控二验载荷（CN `-3235` / OS `-3239,-3240`）。
+public struct VerificationPayload: Sendable, Equatable, Hashable {
+    public let region: AccountRegion
+    public let retcode: Int
+    public let rawVerifyHeader: String
+
+    public init(region: AccountRegion, retcode: Int, rawVerifyHeader: String) {
+        self.region = region
+        self.retcode = retcode
+        self.rawVerifyHeader = rawVerifyHeader
+    }
+}
+
+public struct VerificationRequest: Sendable, Equatable, Hashable {
+    public let region: AccountRegion
+    /// 内层 Verifier 票据（来自 `verify_str.ticket` 或 `risk_actions[i].ticket`），而非 CN 外层登录会话 `action_ticket`。
+    public let actionTicket: String
+    public let actionType: String
+    public let verifyStr: String
+    /// 透传触发风控的原始登录临时会话，确保二验请求与登录请求使用同一套 `device_id`、`device_fp` 与 OS 区域节点。
+    public let ephemeralSession: AccountSession?
+    /// 遇实人认证、申诉问卷等非常规核验时，回落加载官方 `#/security-verification` 页面。
+    public let fallbackURL: URL?
+
+    public init(
+        region: AccountRegion,
+        actionTicket: String,
+        actionType: String = "verify_for_component",
+        verifyStr: String,
+        ephemeralSession: AccountSession? = nil,
+        fallbackURL: URL? = nil
+    ) {
+        self.region = region
+        self.actionTicket = actionTicket
+        self.actionType = actionType
+        self.verifyStr = verifyStr
+        self.ephemeralSession = ephemeralSession
+        self.fallbackURL = fallbackURL
+    }
+}
+
+public enum VerificationOutcome: Sendable, Equatable, Hashable {
+    case verified
+    case cancelled
+}
+
 /// 人机校验回调协议（解耦 `MiraNetwork` 与 UI/WebKit）。
 public protocol CaptchaSolving: Sendable {
     @MainActor
     func solve(_ challenge: CaptchaChallenge) async throws -> CaptchaSolution
+}
+
+/// 身份二验协议：`Mira` 走官方 WebView，`MiraDirect` 走纯 HTTP 表单。
+public protocol IdentityVerifying: Sendable {
+    @MainActor
+    func verify(_ request: VerificationRequest) async throws -> VerificationOutcome
 }

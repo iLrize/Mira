@@ -18,6 +18,23 @@
         }
       }
     },
+    "common.done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成"
+          }
+        }
+      }
+    },
     "common.retry" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -65,6 +82,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "默认 iOS 设备"
+          }
+        }
+      }
+    },
+    "error.age.gate.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please complete age verification on the official HoYoverse account portal."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请前往 HoYoverse 官方账号页面完成年龄信息核验。"
+          }
+        }
+      }
+    },
+    "error.age.gate.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Age Verification Required"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要完成年龄确认"
           }
         }
       }
@@ -133,6 +184,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "需要安全验证"
+          }
+        }
+      }
+    },
+    "error.credentials.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please check your account and password and try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请核对输入的账号与密码后重试。"
+          }
+        }
+      }
+    },
+    "error.credentials.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid Credentials"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账号或密码错误"
           }
         }
       }
@@ -477,6 +562,91 @@
         }
       }
     },
+    "error.restricted.banned" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account is currently restricted. Check the official account center."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前账号登录受限，请前往官方账号中心查看状态。"
+          }
+        }
+      }
+    },
+    "error.restricted.locked" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account is locked. Please unlock it in the official account center."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账号已被锁定，请前往官方账号中心完成解锁。"
+          }
+        }
+      }
+    },
+    "error.restricted.reset.password" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account is protected. Please reset your password in the official account center."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账号处于保护状态，请前往官方账号中心重置密码。"
+          }
+        }
+      }
+    },
+    "error.restricted.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account Restricted"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账号状态受限"
+          }
+        }
+      }
+    },
+    "error.restricted.vn.realname" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accounts in this region require identity verification on the official website."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该地区账号需要先在官方网页完成实名确认。"
+          }
+        }
+      }
+    },
     "error.server.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -596,6 +766,40 @@
         }
       }
     },
+    "error.ticket.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please restart the sign-in verification flow."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请重新发起登录验证流程。"
+          }
+        }
+      }
+    },
+    "error.ticket.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verification Timed Out"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本次验证已超时"
+          }
+        }
+      }
+    },
     "error.timeout.message" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -626,6 +830,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请求超时"
+          }
+        }
+      }
+    },
+    "error.verify.code.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the verification code or request a new one."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查验证码或重新获取。"
+          }
+        }
+      }
+    },
+    "error.verify.code.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid or Expired Code"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "验证码错误或已过期"
+          }
+        }
+      }
+    },
+    "error.verify.required.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete identity verification to continue signing in."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请完成身份核验后再继续登录。"
+          }
+        }
+      }
+    },
+    "error.verify.required.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Device Verification"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要新设备身份验证"
           }
         }
       }
@@ -881,6 +1153,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "验证组件响应超时，请检查网络后重试。"
+          }
+        }
+      }
+    },
+    "verify.identity.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Security Verification"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "身份安全验证"
           }
         }
       }

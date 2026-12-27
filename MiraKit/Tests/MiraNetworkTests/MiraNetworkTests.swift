@@ -76,6 +76,17 @@ struct MiraNetworkTests {
         #expect(query == "B=1&act_id=e123&uid=10001")
     }
 
+    @Test("RSACipher CN 1024-bit 与 OS 2048-bit 公钥正常加密并产出标准长度密文")
+    func rsaEncryptionLengths() throws {
+        let cnCipher = try RSACipher.encrypt("13800138000", region: .cn)
+        let cnBytes = try #require(Data(base64Encoded: cnCipher))
+        #expect(cnBytes.count == 128)
+
+        let osCipher = try RSACipher.encrypt("user@example.com", region: .os)
+        let osBytes = try #require(Data(base64Encoded: osCipher))
+        #expect(osBytes.count == 256)
+    }
+
     @Test("SessionRefreshCoordinator 并发 -100 触发单飞合并，10 个并发请求只发起 1 轮换票")
     func singleFlightRefreshOnConcurrentMinus100() async throws {
         let keychain = SharedKeychainStore(backend: InMemoryKeychainBackend())

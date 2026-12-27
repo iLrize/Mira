@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scheme: [Mira]
+        scheme: [Mira, MiraDirect]
     steps:
       - uses: actions/checkout@v7
 

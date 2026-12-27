@@ -25,6 +25,7 @@ let package = Package(
         .library(name: "MiraNetwork", targets: ["MiraNetwork"]),
         .library(name: "MiraStorage", targets: ["MiraStorage"]),
         .library(name: "MiraUI", targets: ["MiraUI"]),
+        .library(name: "MiraAuthDirect", targets: ["MiraAuthDirect"]),
         .library(name: "FeatureAccounts", targets: ["FeatureAccounts"]),
     ],
     dependencies: [
@@ -41,6 +42,13 @@ let package = Package(
         .target(
             name: "MiraUI",
             dependencies: ["MiraDomain"],
+            resources: [.process("Resources")],
+            swiftSettings: uiSettings
+        ),
+        // 仅 MiraDirect App Target 链接本插件，确保 App Store 构建物理不含账密与纯 HTTP 二验符号。
+        .target(
+            name: "MiraAuthDirect",
+            dependencies: ["MiraDomain", "MiraNetwork", "MiraUI"],
             resources: [.process("Resources")],
             swiftSettings: uiSettings
         ),
@@ -63,6 +71,11 @@ let package = Package(
         .testTarget(
             name: "MiraNetworkTests",
             dependencies: ["MiraDomain", "MiraNetwork", "MiraStorage"],
+            swiftSettings: coreSettings
+        ),
+        .testTarget(
+            name: "MiraAuthDirectTests",
+            dependencies: ["MiraDomain", "MiraNetwork", "MiraAuthDirect"],
             swiftSettings: coreSettings
         ),
     ]

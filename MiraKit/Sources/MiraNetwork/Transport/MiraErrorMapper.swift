@@ -24,12 +24,35 @@ public enum MiraErrorMapper {
             return .signatureInvalid
         case -3102:
             return .captchaFailed
+        case -3208:
+            return .invalidCredentials
+        case -3205:
+            return .invalidVerificationCode
+        case -3003:
+            return .actionTicketExpired
         case -3501:
             return .qrExpired
         case -3505:
             return .qrCancelledOnDevice
         case -3506:
             return .qrRiskBlocked
+        case -3235 where region == .cn, -3239 where region == .os, -3240 where region == .os:
+            let header = responseHeaders["x-rpc-verify"] ?? ""
+            return .riskVerificationRequired(
+                VerificationPayload(region: region, retcode: retcode, rawVerifyHeader: header)
+            )
+        case -3201:
+            return .accountRestricted(.banned, retcode: retcode)
+        case -3254, -3105:
+            return .accountRestricted(.protectiveBanResetPassword, retcode: retcode)
+        case -4400:
+            return .accountRestricted(.locked, retcode: retcode)
+        case -3104:
+            return .accountRestricted(.loginRejected, retcode: retcode)
+        case -3264:
+            return .accountRestricted(.vietnamRealnameRequired, retcode: retcode)
+        case -4228 ... -4210 where region == .os:
+            return .ageGateBlocked(retcode: retcode)
         case -10_002, 10_104:
             return .noGameRole
         case 10_041:

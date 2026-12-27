@@ -6,6 +6,10 @@ import MiraStorage
 import MiraUI
 import Observation
 
+#if MIRA_DIRECT_AUTH
+    import MiraAuthDirect
+#endif
+
 /// 应用运行环境的完整依赖装配快照。
 @MainActor
 struct AppContainer {
@@ -26,6 +30,10 @@ final class AppDependencies {
     let realContainer: AppContainer
     let realCoordinator: WorkspaceCoordinator
     let captchaPresenter: CaptchaModalPresenter
+    let webFallbackVerifier: WebViewFallbackVerifier
+    #if MIRA_DIRECT_AUTH
+        let directAuthPlugin: DirectAuthPlugin
+    #endif
     let keychainStore: SharedKeychainStore
     let startupError: MiraError?
 
@@ -36,6 +44,8 @@ final class AppDependencies {
     init() {
         let captchaPresenter = CaptchaModalPresenter()
         self.captchaPresenter = captchaPresenter
+        let webFallbackVerifier = WebViewFallbackVerifier()
+        self.webFallbackVerifier = webFallbackVerifier
 
         let configProvider = BundledProtocolConfig()
         let accessGroup = SecKeychainBackend.resolveAccessGroup()
@@ -95,8 +105,23 @@ final class AppDependencies {
         )
         let sharedAuthService = AccountAuthService(porteAPI: porteAPI, deviceFPService: deviceFPService)
 
-        let buildVariantName = "Mira"
-        let extraFlows: [any AuthFlowPresenting] = []
+        let buildVariantName: String
+        let extraFlows: [any AuthFlowPresenting]
+        #if MIRA_DIRECT_AUTH
+            buildVariantName = "Mira Direct"
+            let porteDirectAuthAPI = PorteDirectAuthAPI(pipeline: pipeline)
+            let plugin = DirectAuthPlugin(
+                directAuthAPI: porteDirectAuthAPI,
+                deviceFPService: deviceFPService,
+                captchaSolver: captchaPresenter,
+                webFallback: webFallbackVerifier
+            )
+            self.directAuthPlugin = plugin
+            extraFlows = plugin.authFlows
+        #else
+            buildVariantName = "Mira"
+            extraFlows = []
+        #endif
 
         self.realContainer = AppContainer(
             buildVariantName: buildVariantName,
