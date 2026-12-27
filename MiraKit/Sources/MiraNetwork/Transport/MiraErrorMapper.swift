@@ -2,6 +2,7 @@ import Foundation
 import MiraDomain
 
 /// 按 `RequestProfile` 与区服上下文将服务端 `retcode` 映射为精确的语义 `MiraError`。
+/// 关键隔离：`Operation` 域（抽卡日志）的 `-100`/`-101` 表示 `authkey` 失效，绝不可误判为通行证登录过期。
 public enum MiraErrorMapper {
     public static func map(
         profile: RequestProfile,
@@ -12,6 +13,10 @@ public enum MiraErrorMapper {
         responseHeaders: [String: String],
         accountID: UUID?
     ) -> MiraError {
+        if profile == .operation, retcode == -100 || retcode == -101 {
+            return .gachaAuthKeyInvalid
+        }
+
         switch retcode {
         case -100:
             return .sessionExpired(accountID: accountID)

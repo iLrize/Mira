@@ -5,6 +5,7 @@ public nonisolated enum ErrorRecoveryAction: Sendable, Equatable, Hashable {
     case retry
     case relogin(accountID: UUID?)
     case openOfficialSite(AccountRegion)
+    case importGachaURL
 }
 
 public nonisolated struct ErrorPresentation: Sendable, Equatable, Hashable {
@@ -69,6 +70,13 @@ public nonisolated enum ErrorPresentationMapper {
                 title: String(localized: .errorSessionTitle),
                 message: String(localized: .errorSessionMessage),
                 recoveryAction: .relogin(accountID: accountID),
+                diagnosticCode: code
+            )
+        case .gachaAuthKeyInvalid:
+            return ErrorPresentation(
+                title: String(localized: .errorGachaAuthTitle),
+                message: String(localized: .errorGachaAuthMessage),
+                recoveryAction: .importGachaURL,
                 diagnosticCode: code
             )
         case .invalidCredentials:
@@ -205,6 +213,20 @@ public nonisolated enum ErrorPresentationMapper {
             return ErrorPresentation(
                 title: String(localized: .errorStorageTitle),
                 message: String(localized: .errorStorageMessage),
+                recoveryAction: nil,
+                diagnosticCode: code
+            )
+        case .invalidGachaURL:
+            return ErrorPresentation(
+                title: String(localized: .errorGachaUrlTitle),
+                message: String(localized: .errorGachaUrlMessage),
+                recoveryAction: nil,
+                diagnosticCode: code
+            )
+        case .unsupportedArchiveFormat:
+            return ErrorPresentation(
+                title: String(localized: .errorUigfFormatTitle),
+                message: String(localized: .errorUigfFormatMessage),
                 recoveryAction: nil,
                 diagnosticCode: code
             )

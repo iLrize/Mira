@@ -15,8 +15,10 @@ public enum MiraError: Error, Sendable, Equatable, Hashable, CustomDebugStringCo
     case httpStatus(Int, endpoint: String)
     case decodingFailed(endpoint: String, detail: String)
 
-    /// 账号会话失效（`-100` 换票失败或无 `stoken`、CN `-3260`）。
+    /// 账号会话失效（`-100` 换票失败或无 `stoken`、CN `-3260`）；仅限认证与业务域，不含抽卡 `authkey` 失效。
     case sessionExpired(accountID: UUID?)
+    /// 抽卡 `Operation` 域的 `-100`/`-101`，与账号登录态过期分离，防止误标账号失效。
+    case gachaAuthKeyInvalid
     case invalidCredentials
     case invalidVerificationCode
     case actionTicketExpired
@@ -30,6 +32,7 @@ public enum MiraError: Error, Sendable, Equatable, Hashable, CustomDebugStringCo
     case signatureInvalid
 
     case captchaCancelled
+    /// `AppIntents` 后台非交互模式遇到极验拦截，区别于用户前台主动取消。
     case captchaRequiredInBackground
     case captchaFailed
     case verificationCancelled
@@ -45,6 +48,8 @@ public enum MiraError: Error, Sendable, Equatable, Hashable, CustomDebugStringCo
 
     case storageUnavailable(detail: String)
     case keychainFailure(status: Int32)
+    case invalidGachaURL
+    case unsupportedArchiveFormat
 
     case serverError(retcode: Int, message: String, endpoint: String)
 
@@ -56,6 +61,7 @@ public enum MiraError: Error, Sendable, Equatable, Hashable, CustomDebugStringCo
         case .httpStatus(let code, _): "NET_HTTP_\(code)"
         case .decodingFailed: "NET_DECODE_FAILED"
         case .sessionExpired: "AUTH_SESSION_EXPIRED"
+        case .gachaAuthKeyInvalid: "GACHA_AUTHKEY_INVALID"
         case .invalidCredentials: "AUTH_INVALID_CREDENTIALS"
         case .invalidVerificationCode: "AUTH_INVALID_CODE"
         case .actionTicketExpired: "AUTH_TICKET_EXPIRED"
@@ -78,6 +84,8 @@ public enum MiraError: Error, Sendable, Equatable, Hashable, CustomDebugStringCo
         case .deviceFPMissing: "DEVICE_FP_MISSING"
         case .storageUnavailable: "STORAGE_UNAVAILABLE"
         case .keychainFailure(let status): "KEYCHAIN_\(status)"
+        case .invalidGachaURL: "GACHA_INVALID_URL"
+        case .unsupportedArchiveFormat: "GACHA_UNSUPPORTED_ARCHIVE"
         case .serverError(let retcode, _, _): "API_SERVER_\(retcode)"
         }
     }

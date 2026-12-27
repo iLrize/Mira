@@ -1,5 +1,6 @@
 import FeatureAccounts
 import FeatureCheckin
+import FeatureGacha
 import Foundation
 import MiraDomain
 import MiraNetwork
@@ -20,6 +21,8 @@ struct AppContainer {
     let roleStore: any RoleCacheStoring
     let preferencesStore: any AppPreferencesStoring
     let checkinQueueRunner: CheckinQueueRunner
+    let gachaSyncService: GachaSyncService
+    let gachaArchiveService: GachaArchiveService
     let accountService: AccountService
     let accountAuthService: AccountAuthService
     let refreshCoordinator: SessionRefreshCoordinator?
@@ -103,15 +106,24 @@ final class AppDependencies {
         )
         let cnMissionsAPI = CNMissionsAPI(pipeline: pipeline)
         let preferencesStore = AppGroupPreferencesStore.shared
+        let gachaAuthAPI = GachaAuthAPI(pipeline: pipeline, sessionStore: keychainStore)
+        let genshinGachaAPI = GenshinGachaAPI(pipeline: pipeline)
+        let starRailGachaAPI = StarRailGachaAPI(pipeline: pipeline)
+        let zzzGachaAPI = ZZZGachaAPI(pipeline: pipeline)
 
         let roleStore = GRDBRoleCacheStore(database: database)
         let checkinLogStore = GRDBCheckinLogStore(database: database)
+        let gachaLinker = GRDBGachaProfileLinker(database: database)
+        let genshinStore = GRDBGenshinGachaStore(database: database)
+        let starRailStore = GRDBStarRailGachaStore(database: database)
+        let zzzStore = GRDBZZZGachaStore(database: database)
 
         let realAccountService = AccountService(
             sessionStore: keychainStore,
             templateStore: keychainStore,
             roleStore: roleStore,
             checkinLogStore: checkinLogStore,
+            gachaLinker: gachaLinker,
             bindingService: bindingAPI,
             deviceFPService: deviceFPService,
             refreshCoordinator: refreshCoordinator
@@ -124,6 +136,20 @@ final class AppDependencies {
             cnMissionsService: cnMissionsAPI,
             logStore: checkinLogStore,
             preferencesStore: preferencesStore
+        )
+        let realGachaSyncService = GachaSyncService(
+            genshinStore: genshinStore,
+            starRailStore: starRailStore,
+            zzzStore: zzzStore,
+            authAPI: gachaAuthAPI,
+            genshinAPI: genshinGachaAPI,
+            starRailAPI: starRailGachaAPI,
+            zzzAPI: zzzGachaAPI
+        )
+        let realGachaArchiveService = GachaArchiveService(
+            genshinStore: genshinStore,
+            starRailStore: starRailStore,
+            zzzStore: zzzStore
         )
 
         let buildVariantName: String
@@ -151,6 +177,8 @@ final class AppDependencies {
             roleStore: roleStore,
             preferencesStore: preferencesStore,
             checkinQueueRunner: realCheckinRunner,
+            gachaSyncService: realGachaSyncService,
+            gachaArchiveService: realGachaArchiveService,
             accountService: realAccountService,
             accountAuthService: sharedAuthService,
             refreshCoordinator: refreshCoordinator,

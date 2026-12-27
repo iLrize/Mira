@@ -1,7 +1,23 @@
 import Foundation
 
+/// 单游戏工作台子专题入口。
+public enum GameSection: String, Sendable, Hashable, CaseIterable, Identifiable {
+    case gacha
+
+    public var id: String { rawValue }
+}
+
 /// 编译期游戏能力清单，借穷尽 `switch` 保证新增 `GameID` 时不漏配。
 public enum GameManifest {
+    public static func availableSections(for game: GameID) -> [GameSection] {
+        switch game {
+        case .honkai2, .honkai3, .tearsOfThemis, .petitPlanet:
+            []
+        case .genshin, .starRail, .zzz:
+            [.gacha]
+        }
+    }
+
     /// HoYoLAB 国际服已无崩坏学园2签到活动，其余游戏双区均支持每日签到。
     public static func supportsCheckin(game: GameID, in region: AccountRegion) -> Bool {
         switch (game, region) {
@@ -22,5 +38,9 @@ public enum GameManifest {
         case (.tearsOfThemis, .os), (.genshin, .os), (.starRail, .os), (.zzz, .os), (.petitPlanet, .os):
             true
         }
+    }
+    /// 供 `游戏` Tab 渲染导航列表，自动隐藏当前版本尚无工作台页面的游戏，避免出现空壳入口。
+    public static var gamesWithWorkspaceSections: [GameID] {
+        GameID.allCases.filter { !availableSections(for: $0).isEmpty }
     }
 }

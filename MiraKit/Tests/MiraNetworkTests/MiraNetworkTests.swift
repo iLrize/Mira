@@ -87,6 +87,32 @@ struct MiraNetworkTests {
         #expect(osBytes.count == 256)
     }
 
+    @Test("MiraErrorMapper 按 Profile 隔离 -100：抽卡域不误判为登录过期")
+    func errorMapperIsolatesGachaMinus100() {
+        let accountID = UUID()
+        let gachaError = MiraErrorMapper.map(
+            profile: .operation,
+            region: .cn,
+            endpoint: "/common/gacha_record/api/getGachaLog",
+            retcode: -100,
+            serverMessage: "authkey error",
+            responseHeaders: [:],
+            accountID: accountID
+        )
+        #expect(gachaError == .gachaAuthKeyInvalid)
+
+        let checkinError = MiraErrorMapper.map(
+            profile: .checkin,
+            region: .cn,
+            endpoint: "/event/luna/hk4e/sign",
+            retcode: -100,
+            serverMessage: "not logged in",
+            responseHeaders: [:],
+            accountID: accountID
+        )
+        #expect(checkinError == .sessionExpired(accountID: accountID))
+    }
+
     @Test("SessionRefreshCoordinator 并发 -100 触发单飞合并，10 个并发请求只发起 1 轮换票")
     func singleFlightRefreshOnConcurrentMinus100() async throws {
         let keychain = SharedKeychainStore(backend: InMemoryKeychainBackend())

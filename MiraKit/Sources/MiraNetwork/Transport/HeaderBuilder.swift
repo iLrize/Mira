@@ -24,7 +24,7 @@ public enum HeaderBuilder {
         let deviceFP = device?.deviceFP ?? ""
 
         switch endpoint.profile {
-        case .deviceFP:
+        case .deviceFP, .operation:
             break
 
         case .porte:

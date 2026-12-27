@@ -10,6 +10,7 @@ public enum MiraLog {
     public static let risk = Logger(subsystem: subsystem, category: "risk")
     public static let storage = Logger(subsystem: subsystem, category: "storage")
     public static let checkin = Logger(subsystem: subsystem, category: "checkin")
+    public static let gacha = Logger(subsystem: subsystem, category: "gacha")
     public static let intents = Logger(subsystem: subsystem, category: "intents")
     public static let ui = Logger(subsystem: subsystem, category: "ui")
 

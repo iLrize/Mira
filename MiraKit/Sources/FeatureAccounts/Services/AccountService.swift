@@ -27,6 +27,7 @@ public final class AccountService: Sendable {
     private let templateStore: any DeviceTemplateStoring
     private let roleStore: any RoleCacheStoring
     private let checkinLogStore: any CheckinLogStoring
+    private let gachaLinker: any GachaProfileLinking
     private let bindingService: any BindingServing
     private let deviceFPService: DeviceFPService?
     private let refreshCoordinator: SessionRefreshCoordinator?
@@ -36,6 +37,7 @@ public final class AccountService: Sendable {
         templateStore: any DeviceTemplateStoring,
         roleStore: any RoleCacheStoring,
         checkinLogStore: any CheckinLogStoring,
+        gachaLinker: any GachaProfileLinking,
         bindingService: any BindingServing,
         deviceFPService: DeviceFPService?,
         refreshCoordinator: SessionRefreshCoordinator?
@@ -44,6 +46,7 @@ public final class AccountService: Sendable {
         self.templateStore = templateStore
         self.roleStore = roleStore
         self.checkinLogStore = checkinLogStore
+        self.gachaLinker = gachaLinker
         self.bindingService = bindingService
         self.deviceFPService = deviceFPService
         self.refreshCoordinator = refreshCoordinator
@@ -136,6 +139,7 @@ public final class AccountService: Sendable {
         do {
             let roles = try await bindingService.fetchRoles(accountID: session.id)
             try await roleStore.replaceRoles(accountID: session.id, roles: roles)
+            try await gachaLinker.relinkAccount(accountID: session.id, roles: roles)
         } catch is CancellationError {
             throw CancellationError()
         } catch {
@@ -155,7 +159,8 @@ public final class AccountService: Sendable {
         try await sessionStore.deleteSession(id: id)
         try await roleStore.deleteRoles(accountID: id)
         try await checkinLogStore.deleteLogs(accountID: id)
-        MiraLog.auth.info("Removed account=\(MiraLog.shortID(id), privacy: .public)")
+        try await gachaLinker.detachAccount(accountID: id)
+        MiraLog.auth.info("Removed account=\(MiraLog.shortID(id), privacy: .public) while preserving gacha history")
     }
 
     public func updateCustomAlias(_ alias: String?, for accountID: UUID) async throws -> AccountSession {
@@ -236,6 +241,7 @@ public final class AccountService: Sendable {
     public func refreshRoles(for accountID: UUID) async throws -> [GameRole] {
         let roles = try await bindingService.fetchRoles(accountID: accountID)
         try await roleStore.replaceRoles(accountID: accountID, roles: roles)
+        try await gachaLinker.relinkAccount(accountID: accountID, roles: roles)
         return roles
     }
 

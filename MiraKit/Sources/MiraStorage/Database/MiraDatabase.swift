@@ -59,6 +59,86 @@ public final class MiraDatabase: Sendable {
         var migrator = DatabaseMigrator()
 
         migrator.registerMigration("v1_initial") { db in
+            // 抽卡档案表独立于通行证存在，account_id 允许为 NULL，删号不级联删除历史抽卡数据。
+            try db.execute(
+                sql: """
+                    CREATE TABLE gacha_profiles (
+                        game_id           TEXT NOT NULL,
+                        uid               TEXT NOT NULL,
+                        account_id        TEXT,
+                        region_code       TEXT NOT NULL DEFAULT '',
+                        region_time_zone  INTEGER NOT NULL DEFAULT 8,
+                        nickname          TEXT NOT NULL DEFAULT '',
+                        last_synced_at    REAL,
+                        PRIMARY KEY (game_id, uid)
+                    );
+                    """
+            )
+
+            // 三款主力游戏按 UIGF v4 结构独立建表，彻底避免绝区零 rank_type(2/3/4) 与原神/星铁(3/4/5) 语义混用。
+            try db.execute(
+                sql: """
+                    CREATE TABLE hk4e_gacha_items (
+                        uid              TEXT NOT NULL,
+                        record_id        TEXT NOT NULL,
+                        raw_gacha_type   TEXT NOT NULL,
+                        uigf_gacha_type  TEXT NOT NULL,
+                        item_id          TEXT NOT NULL DEFAULT '',
+                        name             TEXT NOT NULL,
+                        item_type        TEXT NOT NULL,
+                        rank_type        INTEGER NOT NULL,
+                        count            INTEGER NOT NULL DEFAULT 1,
+                        time             TEXT NOT NULL,
+                        lang             TEXT NOT NULL DEFAULT 'zh-cn',
+                        PRIMARY KEY (uid, record_id)
+                    );
+                    CREATE INDEX idx_hk4e_pool_order
+                    ON hk4e_gacha_items (uid, uigf_gacha_type, length(record_id), record_id);
+                    """
+            )
+
+            try db.execute(
+                sql: """
+                    CREATE TABLE hkrpg_gacha_items (
+                        uid              TEXT NOT NULL,
+                        record_id        TEXT NOT NULL,
+                        gacha_id         TEXT NOT NULL DEFAULT '',
+                        gacha_type       TEXT NOT NULL,
+                        item_id          TEXT NOT NULL DEFAULT '',
+                        name             TEXT NOT NULL,
+                        item_type        TEXT NOT NULL,
+                        rank_type        INTEGER NOT NULL,
+                        count            INTEGER NOT NULL DEFAULT 1,
+                        time             TEXT NOT NULL,
+                        lang             TEXT NOT NULL DEFAULT 'zh-cn',
+                        PRIMARY KEY (uid, record_id)
+                    );
+                    CREATE INDEX idx_hkrpg_pool_order
+                    ON hkrpg_gacha_items (uid, gacha_type, length(record_id), record_id);
+                    """
+            )
+
+            try db.execute(
+                sql: """
+                    CREATE TABLE nap_gacha_items (
+                        uid              TEXT NOT NULL,
+                        record_id        TEXT NOT NULL,
+                        gacha_id         TEXT NOT NULL DEFAULT '',
+                        gacha_type       TEXT NOT NULL,
+                        item_id          TEXT NOT NULL DEFAULT '',
+                        name             TEXT NOT NULL,
+                        item_type        TEXT NOT NULL,
+                        rank_type        INTEGER NOT NULL,
+                        count            INTEGER NOT NULL DEFAULT 1,
+                        time             TEXT NOT NULL,
+                        lang             TEXT NOT NULL DEFAULT 'zh-cn',
+                        PRIMARY KEY (uid, record_id)
+                    );
+                    CREATE INDEX idx_nap_pool_order
+                    ON nap_gacha_items (uid, gacha_type, length(record_id), record_id);
+                    """
+            )
+
             try db.execute(
                 sql: """
                     CREATE TABLE checkin_logs (

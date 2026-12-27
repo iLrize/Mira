@@ -222,6 +222,40 @@
         }
       }
     },
+    "hub.no.bound.role" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No bound character or local archive"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂未绑定该游戏角色或本地记录"
+          }
+        }
+      }
+    },
+    "hub.switch.role" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换角色"
+          }
+        }
+      }
+    },
     "notifications.action.check.settings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -915,6 +949,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每日全部签到"
+          }
+        }
+      }
+    },
+    "tab.games" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Games"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏"
           }
         }
       }

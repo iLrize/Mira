@@ -5,6 +5,146 @@ import Testing
 
 @Suite("MiraStorage 持久化与 Keychain 契约验证")
 struct MiraStorageTests {
+    @Test("三款游戏抽卡表独立存储、按数值长度精确排序且 INSERT OR IGNORE 幂等去重")
+    func gachaTablesIsolationAndOrdering() async throws {
+        let db = try MiraDatabase.inMemory()
+        let genshinStore = GRDBGenshinGachaStore(database: db)
+        let starRailStore = GRDBStarRailGachaStore(database: db)
+        let zzzStore = GRDBZZZGachaStore(database: db)
+
+        // 验证 "9" 排在 "10" 之前（防止纯字典序把 "9" 误判为大于 "10"）。
+        let giRecords = [
+            GenshinGachaRecord(
+                uid: "100000001",
+                recordID: "10",
+                rawGachaType: "400",
+                pool: .character,
+                itemID: "10000089",
+                name: "芙宁娜",
+                itemType: "角色",
+                rarity: .fiveStar,
+                time: "2026-12-10 20:00:01",
+                lang: "zh-cn"
+            ),
+            GenshinGachaRecord(
+                uid: "100000001",
+                recordID: "9",
+                rawGachaType: "301",
+                pool: .character,
+                itemID: "10000042",
+                name: "刻晴",
+                itemType: "角色",
+                rarity: .fiveStar,
+                time: "2026-12-10 20:00:00",
+                lang: "zh-cn"
+            ),
+        ]
+        let firstInserted = try await genshinStore.insertRecords(giRecords)
+        let duplicateInserted = try await genshinStore.insertRecords(giRecords)
+        #expect(firstInserted == 2)
+        #expect(duplicateInserted == 0)
+        #expect(try await genshinStore.latestRecordID(uid: "100000001", pool: .character) == "10")
+
+        let fetchedGI = try await genshinStore.fetchRecords(uid: "100000001", pool: .character)
+        #expect(fetchedGI.map(\.recordID) == ["9", "10"])
+        #expect(fetchedGI[1].rawGachaType == "400")
+
+        // 验证星铁联动池 21 独立读取。
+        let hsrInserted = try await starRailStore.insertRecords([
+            StarRailGachaRecord(
+                uid: "100000001",
+                recordID: "1733832900000000001",
+                gachaID: "2050",
+                pool: .collabCharacter,
+                itemID: "1401",
+                name: "联动角色",
+                itemType: "角色",
+                rarity: .fiveStar,
+                time: "2026-12-11 10:00:00",
+                lang: "zh-cn"
+            )
+        ])
+        #expect(hsrInserted == 1)
+        #expect(try await starRailStore.fetchRecords(uid: "100000001", pool: .collabCharacter).count == 1)
+        #expect(try await starRailStore.fetchRecords(uid: "100000001", pool: .character).isEmpty)
+
+        // 验证绝区零 rank_type = 4 (S 级) 完整往返，不与原神/星铁混表。
+        let zzzInserted = try await zzzStore.insertRecords([
+            ZZZGachaRecord(
+                uid: "100000001",
+                recordID: "1733832900000000099",
+                gachaID: "3001",
+                pool: .exclusive,
+                itemID: "1091",
+                name: "星见雅",
+                itemType: "代理人",
+                rank: .s,
+                time: "2026-12-12 12:00:00",
+                lang: "zh-cn"
+            )
+        ])
+        #expect(zzzInserted == 1)
+        let fetchedZZZ = try await zzzStore.fetchRecords(uid: "100000001", pool: .exclusive)
+        #expect(fetchedZZZ.first?.rank == .s)
+        #expect(fetchedZZZ.first?.rank.rawValue == 4)
+    }
+
+    @Test("移除账号仅置空 gacha_profiles.account_id，保留全部历史抽卡并在重登时自动重关联")
+    func accountDetachPreservesGachaHistory() async throws {
+        let db = try MiraDatabase.inMemory()
+        let genshinStore = GRDBGenshinGachaStore(database: db)
+        let linker = GRDBGachaProfileLinker(database: db)
+
+        let oldAccountID = UUID()
+        let newAccountID = UUID()
+        try await genshinStore.upsertProfile(
+            GachaProfile(
+                game: .genshin,
+                uid: "100000088",
+                accountID: oldAccountID,
+                regionCode: "cn_gf01",
+                regionTimeZone: 8,
+                nickname: "旅行者"
+            )
+        )
+        _ = try await genshinStore.insertRecords([
+            GenshinGachaRecord(
+                uid: "100000088",
+                recordID: "100",
+                rawGachaType: "301",
+                pool: .character,
+                itemID: "10000089",
+                name: "芙宁娜",
+                itemType: "角色",
+                rarity: .fiveStar,
+                time: "2026-12-10 20:00:00",
+                lang: "zh-cn"
+            )
+        ])
+
+        try await linker.detachAccount(accountID: oldAccountID)
+        let detachedProfiles = try await genshinStore.profiles()
+        #expect(detachedProfiles.first?.accountID == nil)
+        #expect(try await genshinStore.fetchAllRecords(uid: "100000088").count == 1)
+
+        let role = GameRole(
+            accountID: newAccountID,
+            accountRegion: .cn,
+            game: .genshin,
+            gameBiz: "hk4e_cn",
+            regionCode: "cn_gf01",
+            regionName: "天空岛",
+            uid: "100000088",
+            nickname: "旅行者",
+            level: 60,
+            isChosen: true,
+            isOfficial: true
+        )
+        try await linker.relinkAccount(accountID: newAccountID, roles: [role])
+        let relinkedProfiles = try await genshinStore.profiles()
+        #expect(relinkedProfiles.first?.accountID == newAccountID)
+    }
+
     @Test("SharedKeychainStore 按账号分键持久化、支持缓存失效重读及 iCloud Keychain 同步迁移")
     func keychainPerAccountIsolationAndMigration() async throws {
         let backend = InMemoryKeychainBackend()

@@ -77,6 +77,10 @@ private struct ActiveWorkspaceShell: View {
                 )
             }
 
+            Tab(String(localized: .tabGames), systemImage: "sparkles", value: MiraRootTab.game) {
+                GameWorkspaceHubView(coordinator: coordinator)
+            }
+
             Tab(String(localized: .tabSettings), systemImage: "gearshape", value: MiraRootTab.settings) {
                 SettingsRootView(
                     accountsViewModel: coordinator.accountsViewModel,

@@ -29,6 +29,21 @@ struct MiraDomainTests {
         #expect(!GameManifest.supportsResign(game: .genshin, in: .cn))
         #expect(!GameManifest.supportsResign(game: .honkai3, in: .os))
         #expect(GameManifest.supportsResign(game: .genshin, in: .os))
+        #expect(GameManifest.availableSections(for: .genshin) == [.gacha])
+        #expect(GameManifest.gamesWithWorkspaceSections == [.genshin, .starRail, .zzz])
+    }
+
+    @Test("三款主力游戏抽卡模型保持各自独立的稀有度与池语义")
+    func gachaModelsSemantics() {
+        #expect(GenshinPool.from(rawGachaType: "400") == .character)
+        #expect(GenshinPool.from(rawGachaType: "301") == .character)
+        #expect(StarRailPool.collabCharacter.usesCollabEndpoint)
+        #expect(StarRailPool.collabLightCone.usesCollabEndpoint)
+        #expect(!StarRailPool.character.usesCollabEndpoint)
+        #expect(ZZZRank.b.rawValue == 2)
+        #expect(ZZZRank.a.rawValue == 3)
+        #expect(ZZZRank.s.rawValue == 4)
+        #expect(ZZZRank.b < ZZZRank.a && ZZZRank.a < ZZZRank.s)
     }
 
     @Test("设备指纹三态判定与补签有效剩余次数计算准确")

@@ -1,6 +1,17 @@
 import Foundation
 import MiraDomain
 
+/// 角色/档案切换菜单的双行展示数据（主行角色名或账号别名，副行区服与 UID，跨游戏 Hub、抽卡与便笺共用）。
+public nonisolated struct RoleSwitcherItem: Sendable, Equatable {
+    public let title: String
+    public let subtitle: String
+
+    public init(title: String, subtitle: String) {
+        self.title = title
+        self.subtitle = subtitle
+    }
+}
+
 /// 跨模块共享的领域模型本地化展示格式化器。
 public nonisolated enum DomainDisplayFormatter {
     public static func gameName(_ game: GameID) -> String {
@@ -61,5 +72,100 @@ public nonisolated enum DomainDisplayFormatter {
         case .issuesOnly: String(localized: .notificationModeIssuesOnly)
         case .off: String(localized: .notificationModeOff)
         }
+    }
+
+    // MARK: - 跨模块角色与档案展示名（集中处理空昵称、OS 端 nickname == uid 去重与区服回退）
+
+    public static func primaryRoleTitle(
+        for profile: GachaProfile?,
+        role: GameRole?,
+        sessions: [AccountSession],
+        game: GameID
+    ) -> String {
+        let uid = role?.uid ?? profile?.uid ?? ""
+        if let name = validRoleNickname(role?.nickname, uid: uid) {
+            return name
+        }
+        if let name = validRoleNickname(profile?.nickname, uid: uid) {
+            return name
+        }
+        let accountID = role?.accountID ?? profile?.accountID
+        if let alias = trimmedNonEmpty(accountID.flatMap { id in sessions.first { $0.id == id }?.customAlias }) {
+            return alias
+        }
+        return gameName(game)
+    }
+
+    public static func roleSwitcherItem(
+        profile: GachaProfile,
+        role: GameRole?,
+        session: AccountSession?
+    ) -> RoleSwitcherItem {
+        let uid = profile.uid
+        let nickname = validRoleNickname(role?.nickname, uid: uid) ?? validRoleNickname(profile.nickname, uid: uid)
+        let alias = trimmedNonEmpty(session?.customAlias)
+        let regionLabel = resolvedServerLabel(role: role, regionCode: profile.regionCode)
+
+        let title: String
+        var subtitleParts: [String] = []
+
+        if let nickname {
+            title = nickname
+            if let alias, alias != nickname {
+                subtitleParts.append(alias)
+            }
+        } else if let alias {
+            title = alias
+        } else {
+            title = "UID \(uid)"
+        }
+
+        if let regionLabel, !subtitleParts.contains(regionLabel) {
+            subtitleParts.append(regionLabel)
+        }
+        if title != "UID \(uid)" {
+            subtitleParts.append(uid)
+        }
+
+        let subtitle = subtitleParts.isEmpty ? uid : subtitleParts.joined(separator: " · ")
+        return RoleSwitcherItem(title: title, subtitle: subtitle)
+    }
+
+    public static func serverName(for regionCode: String) -> String? {
+        switch regionCode {
+        case "cn_gf01": return String(localized: .serverGenshinCelestia)
+        case "cn_qd01": return String(localized: .serverGenshinIrminsul)
+        case "prod_gf_cn": return String(localized: .serverOfficial)
+        case "prod_qd_cn": return String(localized: .serverBilibili)
+        case "os_asia", "prod_official_asia", "prod_gf_jp": return "Asia"
+        case "os_usa", "prod_official_usa", "prod_gf_us": return "America"
+        case "os_euro", "prod_official_eur", "prod_gf_eu": return "Europe"
+        case "os_cht", "prod_official_cht", "prod_gf_sg": return "TW/HK/MO"
+        default: return nil
+        }
+    }
+
+    private static func validRoleNickname(_ raw: String?, uid: String) -> String? {
+        guard let trimmed = trimmedNonEmpty(raw), trimmed != uid else {
+            return nil
+        }
+        return trimmed
+    }
+
+    private static func trimmedNonEmpty(_ raw: String?) -> String? {
+        guard let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else {
+            return nil
+        }
+        return trimmed
+    }
+
+    private static func resolvedServerLabel(role: GameRole?, regionCode: String) -> String? {
+        if let roleName = trimmedNonEmpty(role?.regionName) {
+            return roleName
+        }
+        if let role {
+            return regionName(role.accountRegion)
+        }
+        return serverName(for: regionCode)
     }
 }

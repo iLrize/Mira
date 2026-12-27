@@ -12,6 +12,7 @@ public enum RequestProfile: Sendable, Hashable {
     case porte
     case appNative
     case checkin
+    case operation
 }
 
 /// 逻辑主机标识，由 `CoreTransportExecutor` 按区服与 OS `passportRegion` 统一解析为真实 URL。
@@ -22,6 +23,7 @@ public enum EndpointHost: Sendable, Hashable {
     case checkin
     case accountOS
     case osTakumiLegacy
+    case operation(GameID)
 
     public func baseURL(for region: AccountRegion, osPassportRegion: PassportRegion? = nil) -> String {
         switch (self, region) {
@@ -49,6 +51,12 @@ public enum EndpointHost: Sendable, Hashable {
             return "https://api-account-os.hoyolab.com"
         case (.osTakumiLegacy, _):
             return "https://api-os-takumi.mihoyo.com"
+        case (.operation(let game), .cn):
+            let segment = game == .zzz ? "nap" : game.rawValue
+            return "https://public-operation-\(segment).mihoyo.com"
+        case (.operation(let game), .os):
+            let segment = game == .zzz ? "nap" : game.rawValue
+            return "https://public-operation-\(segment)-sg.hoyoverse.com"
         }
     }
 }
@@ -142,7 +150,7 @@ public struct EndpointSpec<DTO: Decodable & Sendable>: Sendable {
             return override
         }
         switch profile {
-        case .deviceFP:
+        case .deviceFP, .operation:
             return .anonymous
         case .porte:
             return .anonymous
@@ -158,7 +166,7 @@ public struct EndpointSpec<DTO: Decodable & Sendable>: Sendable {
             return override
         }
         switch profile {
-        case .deviceFP:
+        case .deviceFP, .operation:
             return .unsigned
         case .porte:
             return .porteDS2

@@ -358,6 +358,74 @@
         }
       }
     },
+    "error.gacha.auth.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please fetch a fresh history link or import a local archive file."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请重新获取抽卡记录链接或直接导入记录文件。"
+          }
+        }
+      }
+    },
+    "error.gacha.auth.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History Link Expired"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抽卡记录链接已失效"
+          }
+        }
+      }
+    },
+    "error.gacha.url.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make sure you copied the full in-game wish/warp history URL."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请确认已完整复制游戏内抽卡历史页面链接。"
+          }
+        }
+      }
+    },
+    "error.gacha.url.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid History URL"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未识别到有效的抽卡链接"
+          }
+        }
+      }
+    },
     "error.generic.message" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -936,6 +1004,40 @@
         }
       }
     },
+    "error.uigf.format.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supports UIGF v4 / v3 / v2 and SRGF v1 JSON files."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前支持 UIGF v4 / v3 / v2 与 SRGF v1 JSON 文件。"
+          }
+        }
+      }
+    },
+    "error.uigf.format.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsupported Archive Format"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不支持的记录文件格式"
+          }
+        }
+      }
+    },
     "error.verify.code.message" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1221,6 +1323,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "国际服"
+          }
+        }
+      }
+    },
+    "server.bilibili" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilibili"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "B 服"
+          }
+        }
+      }
+    },
+    "server.genshin.celestia" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celestia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天空岛"
+          }
+        }
+      }
+    },
+    "server.genshin.irminsul" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Irminsul"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "世界树"
+          }
+        }
+      }
+    },
+    "server.official" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Official"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "官服"
           }
         }
       }
