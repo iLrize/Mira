@@ -2,6 +2,7 @@ import FeatureAccounts
 import FeatureCheckin
 import FeatureGacha
 import FeatureLedger
+import FeatureNotes
 import Foundation
 import MiraDomain
 import MiraNetwork
@@ -20,8 +21,10 @@ struct AppContainer {
     let configProvider: any ProtocolConfigProviding
     let sessionStore: any SessionStoring
     let roleStore: any RoleCacheStoring
+    let noteSnapshotCache: any NoteSnapshotCaching
     let preferencesStore: any AppPreferencesStoring
     let ledgerService: any LedgerServing
+    let notesService: any NotesServing
     let checkinQueueRunner: CheckinQueueRunner
     let gachaSyncService: GachaSyncService
     let gachaArchiveService: GachaArchiveService
@@ -109,6 +112,8 @@ final class AppDependencies {
         let cnMissionsAPI = CNMissionsAPI(pipeline: pipeline)
         let preferencesStore = AppGroupPreferencesStore.shared
         let ledgerAPI = LedgerAPI(pipeline: pipeline)
+        let noteSnapshotCache = FileNoteSnapshotCache.shared
+        let notesAPI = NotesAPI(pipeline: pipeline, snapshotCache: noteSnapshotCache)
         let gachaAuthAPI = GachaAuthAPI(pipeline: pipeline, sessionStore: keychainStore)
         let genshinGachaAPI = GenshinGachaAPI(pipeline: pipeline)
         let starRailGachaAPI = StarRailGachaAPI(pipeline: pipeline)
@@ -129,7 +134,8 @@ final class AppDependencies {
             gachaLinker: gachaLinker,
             bindingService: bindingAPI,
             deviceFPService: deviceFPService,
-            refreshCoordinator: refreshCoordinator
+            refreshCoordinator: refreshCoordinator,
+            noteSnapshotCache: noteSnapshotCache
         )
         let sharedAuthService = AccountAuthService(porteAPI: porteAPI, deviceFPService: deviceFPService)
         let realCheckinRunner = CheckinQueueRunner(
@@ -178,8 +184,10 @@ final class AppDependencies {
             configProvider: configProvider,
             sessionStore: keychainStore,
             roleStore: roleStore,
+            noteSnapshotCache: noteSnapshotCache,
             preferencesStore: preferencesStore,
             ledgerService: ledgerAPI,
+            notesService: notesAPI,
             checkinQueueRunner: realCheckinRunner,
             gachaSyncService: realGachaSyncService,
             gachaArchiveService: realGachaArchiveService,

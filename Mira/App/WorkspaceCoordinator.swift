@@ -2,6 +2,7 @@ import FeatureAccounts
 import FeatureCheckin
 import FeatureGacha
 import FeatureLedger
+import FeatureNotes
 import Foundation
 import MiraDomain
 import MiraUI
@@ -32,6 +33,7 @@ final class WorkspaceCoordinator {
     let todayViewModel: TodayViewModel
     let gachaViewModel: GachaWorkspaceViewModel
     let ledgerViewModel: LedgerWorkspaceViewModel
+    let notesViewModel: NotesWorkspaceViewModel
     let accountsViewModel: AccountsViewModel
     let notificationSettingsViewModel: NotificationSettingsViewModel
 
@@ -51,6 +53,14 @@ final class WorkspaceCoordinator {
             archiveService: container.gachaArchiveService
         )
         self.ledgerViewModel = LedgerWorkspaceViewModel(service: container.ledgerService)
+        self.notesViewModel = NotesWorkspaceViewModel(
+            sessionStore: container.sessionStore,
+            roleStore: container.roleStore,
+            notesService: container.notesService,
+            snapshotCache: container.noteSnapshotCache,
+            preferencesStore: container.preferencesStore,
+            enablesSystemIntegrations: true
+        )
         self.accountsViewModel = AccountsViewModel(
             accountService: container.accountService,
             configProvider: container.configProvider
@@ -118,7 +128,7 @@ final class WorkspaceCoordinator {
         hasBootstrapped = true
         async let accountsSync: Void = accountsViewModel.applyWorkspaceSnapshot(sessions: sessions, roles: roles)
         async let todaySync: Void = todayViewModel.applyWorkspaceSnapshot(sessions: sessions, roles: roles)
-        async let workspacesSync: Void = distributeSnapshotToWorkspaces()
+        async let workspacesSync: Void = distributeSnapshotToWorkspaces(forceNotesRefresh: false)
         _ = await (accountsSync, todaySync, workspacesSync)
     }
 
@@ -127,7 +137,7 @@ final class WorkspaceCoordinator {
         await loadSharedSnapshot()
         async let accountsSync: Void = accountsViewModel.applyWorkspaceSnapshot(sessions: sessions, roles: roles)
         async let todaySync: Void = todayViewModel.applyWorkspaceSnapshot(sessions: sessions, roles: roles, force: true)
-        async let workspacesSync: Void = distributeSnapshotToWorkspaces()
+        async let workspacesSync: Void = distributeSnapshotToWorkspaces(forceNotesRefresh: true)
         _ = await (accountsSync, todaySync, workspacesSync)
     }
 
@@ -137,7 +147,7 @@ final class WorkspaceCoordinator {
         await loadSharedSnapshot()
         async let accountsSync: Void = accountsViewModel.applyWorkspaceSnapshot(sessions: sessions, roles: roles)
         async let todaySync: Void = todayViewModel.applyWorkspaceSnapshot(sessions: sessions, roles: roles, force: true)
-        async let workspacesSync: Void = distributeSnapshotToWorkspaces()
+        async let workspacesSync: Void = distributeSnapshotToWorkspaces(forceNotesRefresh: false)
         _ = await (accountsSync, todaySync, workspacesSync)
     }
 
@@ -168,32 +178,75 @@ final class WorkspaceCoordinator {
             game: game,
             uid: uid
         )
+        async let notesSync: Void = notesViewModel.syncContext(game: game, role: role, forceRefresh: true)
         async let ledgerSync: Void = {
             await ledgerViewModel.syncContext(game: game, role: role)
             await ledgerViewModel.refreshCurrentMonth()
         }()
-        _ = await (gachaSync, ledgerSync)
+        _ = await (gachaSync, notesSync, ledgerSync)
     }
 
-    func selectContext(game: GameID, uid: String?) async {
+    func selectContext(game: GameID, uid: String?, forceNotesRefresh: Bool = false) async {
         activeRouteTask?.cancel()
         applySelection(game: game, uid: uid)
         let resolvedUID = activeProfile?.uid ?? uid
         let resolvedRole = activeRole
         async let gachaSync: Void = gachaViewModel.selectContext(game: game, uid: resolvedUID)
+        async let notesSync: Void = notesViewModel.syncContext(
+            game: game,
+            role: resolvedRole,
+            forceRefresh: forceNotesRefresh
+        )
         async let ledgerSync: Void = ledgerViewModel.syncContext(game: game, role: resolvedRole)
-        _ = await (gachaSync, ledgerSync)
+        _ = await (gachaSync, notesSync, ledgerSync)
     }
 
-    /// 处理本地通知点击与深链跳转。
-    func openRoute(_ route: MiraDeepLink.Route) {
+    /// 处理小组件深链、通知点击与便笺卡片跳转；新路由自动取消前序在途任务。
+    func openRoute(_ route: MiraDeepLink.Route, preselectedRole: GameRole? = nil) {
         activeRouteTask?.cancel()
         switch route {
         case .today:
             selectedTab = .today
             activeRouteTask = Task { [weak self] in
                 guard let self else { return }
-                await self.todayViewModel.reload(force: true)
+                async let todayRefresh: Void = self.todayViewModel.reload(force: true)
+                async let notesRefresh: Void = self.notesViewModel.reloadAll(forceRefresh: true)
+                _ = await (todayRefresh, notesRefresh)
+            }
+        case .notes(let game, let uid):
+            let immediateRole =
+                preselectedRole
+                ?? roles.first { $0.game == game && (uid == nil || $0.uid == uid) }
+                ?? notesViewModel.allNoteRoles.first { $0.game == game && (uid == nil || $0.uid == uid) }
+            applySelection(game: game, uid: uid)
+            // 先通过封装方法同步落位再切换 Tab，消除冷启动首帧闪烁“未绑定角色”。
+            notesViewModel.preselectContext(game: game, role: immediateRole)
+            selectedTab = .game
+            gameHubPath = [.notes]
+
+            activeRouteTask = Task { [weak self] in
+                guard let self else { return }
+                if self.profiles.isEmpty {
+                    await self.loadSharedSnapshot()
+                    guard !Task.isCancelled else { return }
+                    self.applySelection(game: game, uid: uid)
+                }
+                let resolvedRole = self.activeRole ?? immediateRole
+                let resolvedUID = self.activeProfile?.uid ?? uid
+                async let gachaSync: Void = self.gachaViewModel.applyWorkspaceSnapshot(
+                    sessions: self.sessions,
+                    roles: self.roles,
+                    profiles: self.profiles,
+                    game: game,
+                    uid: resolvedUID
+                )
+                async let notesSync: Void = self.notesViewModel.syncContext(
+                    game: game,
+                    role: resolvedRole,
+                    forceRefresh: false
+                )
+                async let ledgerSync: Void = self.ledgerViewModel.syncContext(game: game, role: resolvedRole)
+                _ = await (gachaSync, notesSync, ledgerSync)
             }
         }
     }
@@ -213,7 +266,7 @@ final class WorkspaceCoordinator {
         }
     }
 
-    private func distributeSnapshotToWorkspaces() async {
+    private func distributeSnapshotToWorkspaces(forceNotesRefresh: Bool) async {
         let game = selectedGame
         let uid = activeProfile?.uid
         let role = activeRole
@@ -224,8 +277,16 @@ final class WorkspaceCoordinator {
             game: game,
             uid: uid
         )
+        async let notesSync: Void = {
+            await notesViewModel.applyWorkspaceSnapshot(
+                sessions: sessions,
+                roles: roles,
+                forceRefresh: forceNotesRefresh
+            )
+            await notesViewModel.syncContext(game: game, role: role, forceRefresh: false)
+        }()
         async let ledgerSync: Void = ledgerViewModel.syncContext(game: game, role: role)
-        _ = await (gachaSync, ledgerSync)
+        _ = await (gachaSync, notesSync, ledgerSync)
     }
 
     private func applySelection(game: GameID, uid: String?) {

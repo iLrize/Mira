@@ -31,7 +31,9 @@ struct MiraDomainTests {
         #expect(GameManifest.supportsResign(game: .genshin, in: .os))
         #expect(GameManifest.supportsLedger(game: .genshin, in: .cn))
         #expect(!GameManifest.supportsLedger(game: .genshin, in: .os))
-        #expect(GameManifest.availableSections(for: .genshin) == [.gacha, .ledger])
+        #expect(GameManifest.supportsNotes(game: .genshin, in: .os))
+        #expect(!GameManifest.supportsNotes(game: .honkai3, in: .cn))
+        #expect(GameManifest.availableSections(for: .genshin) == [.notes, .gacha, .ledger])
         #expect(GameManifest.gamesWithWorkspaceSections == [.genshin, .starRail, .zzz])
     }
 

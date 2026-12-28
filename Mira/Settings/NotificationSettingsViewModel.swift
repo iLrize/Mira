@@ -9,11 +9,13 @@ import UserNotifications
 @Observable
 final class NotificationSettingsViewModel {
     var notificationMode: CheckinNotificationMode
+    var staminaAlertEnabled: Bool
+    var staminaAlertLeadOption: StaminaNotificationLeadOption
     var notificationAuthStatus: UNAuthorizationStatus = .notDetermined
     var notificationFeedback: String?
 
     var statusSummaryText: String {
-        let anyEnabled = notificationMode != .off
+        let anyEnabled = notificationMode != .off || staminaAlertEnabled
         if !anyEnabled {
             return String(localized: .settingsStatusOff)
         }
@@ -23,6 +25,12 @@ final class NotificationSettingsViewModel {
         case .provisional:
             return String(localized: .notificationsPermissionQuiet)
         case .authorized:
+            if staminaAlertEnabled && notificationMode != .off {
+                return String(localized: .settingsStatusCheckinAndStamina)
+            }
+            if staminaAlertEnabled {
+                return String(localized: .settingsStatusStaminaOnly)
+            }
             return notificationMode == .all
                 ? String(localized: .settingsStatusCheckinAll) : String(localized: .settingsStatusIssuesOnly)
         default:
@@ -35,10 +43,14 @@ final class NotificationSettingsViewModel {
     init(preferencesStore: any AppPreferencesStoring) {
         self.preferencesStore = preferencesStore
         self.notificationMode = preferencesStore.checkinNotificationMode()
+        self.staminaAlertEnabled = preferencesStore.isStaminaAlertEnabled()
+        self.staminaAlertLeadOption = preferencesStore.staminaAlertLeadOption()
     }
 
     func reload() async {
         notificationMode = preferencesStore.checkinNotificationMode()
+        staminaAlertEnabled = preferencesStore.isStaminaAlertEnabled()
+        staminaAlertLeadOption = preferencesStore.staminaAlertLeadOption()
         await refreshNotificationStatus()
     }
 
@@ -60,6 +72,23 @@ final class NotificationSettingsViewModel {
             )
             notificationFeedback = String(localized: .notificationsErrorRequestFailed)
         }
+    }
+
+    func updateStaminaAlertEnabled(_ enabled: Bool) async {
+        staminaAlertEnabled = enabled
+        notificationFeedback = nil
+        preferencesStore.setStaminaAlertEnabled(enabled)
+        if enabled {
+            await refreshNotificationStatus()
+            if notificationAuthStatus == .notDetermined || notificationAuthStatus == .provisional {
+                await requestNotificationAuthorization()
+            }
+        }
+    }
+
+    func updateStaminaAlertLeadOption(_ option: StaminaNotificationLeadOption) {
+        staminaAlertLeadOption = option
+        preferencesStore.setStaminaAlertLeadOption(option)
     }
 
     func updateNotificationMode(_ mode: CheckinNotificationMode) async {

@@ -30,6 +30,7 @@ let package = Package(
         .library(name: "FeatureCheckin", targets: ["FeatureCheckin"]),
         .library(name: "FeatureGacha", targets: ["FeatureGacha"]),
         .library(name: "FeatureLedger", targets: ["FeatureLedger"]),
+        .library(name: "FeatureNotes", targets: ["FeatureNotes"]),
     ],
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.0.0")
@@ -79,6 +80,12 @@ let package = Package(
             resources: [.process("Resources")],
             swiftSettings: uiSettings
         ),
+        .target(
+            name: "FeatureNotes",
+            dependencies: ["MiraDomain", "MiraNetwork", "MiraUI"],
+            resources: [.process("Resources")],
+            swiftSettings: uiSettings
+        ),
         .testTarget(
             name: "MiraDomainTests",
             dependencies: ["MiraDomain"],
@@ -112,6 +119,11 @@ let package = Package(
         .testTarget(
             name: "FeatureLedgerTests",
             dependencies: ["MiraDomain", "MiraNetwork", "MiraUI", "FeatureLedger"],
+            swiftSettings: coreSettings
+        ),
+        .testTarget(
+            name: "FeatureNotesTests",
+            dependencies: ["MiraDomain", "MiraNetwork", "MiraUI", "FeatureNotes"],
             swiftSettings: coreSettings
         ),
     ]

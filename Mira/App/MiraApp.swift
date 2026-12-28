@@ -41,6 +41,13 @@ private final class MiraNotificationCenterDelegate: NSObject, UNUserNotification
         didReceive response: UNNotificationResponse
     ) async {
         let info = response.notification.request.content.userInfo
+        if let gameRaw = info[StaminaNotificationConstants.targetGameKey] as? String,
+            let game = GameID(rawValue: gameRaw)
+        {
+            let uid = info[StaminaNotificationConstants.targetUIDKey] as? String
+            onRouteRequested(.notes(game: game, uid: uid))
+            return
+        }
         let targetTab = info[CheckinNotificationConstants.targetTabKey] as? String
         if targetTab == CheckinNotificationConstants.targetTabTodayValue {
             onRouteRequested(.today)

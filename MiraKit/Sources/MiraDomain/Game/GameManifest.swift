@@ -2,6 +2,7 @@ import Foundation
 
 /// 单游戏工作台子专题入口。
 public enum GameSection: String, Sendable, Hashable, CaseIterable, Identifiable {
+    case notes
     case gacha
     case ledger
 
@@ -15,11 +16,19 @@ public enum GameManifest {
         case .honkai2, .honkai3, .tearsOfThemis, .petitPlanet:
             []
         case .genshin, .starRail, .zzz:
-            [.gacha, .ledger]
+            [.notes, .gacha, .ledger]
         }
     }
 
-    /// 资源月报（旅行者札记 / 开拓月历 / 绳网月报）当前仅对国服三款主力游戏开放。
+    public static func supportsNotes(game: GameID, in region: AccountRegion) -> Bool {
+        switch game {
+        case .genshin, .starRail, .zzz:
+            true
+        default:
+            false
+        }
+    }
+
     public static func supportsLedger(game: GameID, in region: AccountRegion) -> Bool {
         switch (game, region) {
         case (.genshin, .cn), (.starRail, .cn), (.zzz, .cn):
@@ -50,7 +59,7 @@ public enum GameManifest {
             true
         }
     }
-    /// 供 `游戏` Tab 渲染导航列表，自动隐藏当前版本尚无工作台页面的游戏，避免出现空壳入口。
+
     public static var gamesWithWorkspaceSections: [GameID] {
         GameID.allCases.filter { !availableSections(for: $0).isEmpty }
     }

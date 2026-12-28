@@ -31,6 +31,7 @@ public final class AccountService: Sendable {
     private let bindingService: any BindingServing
     private let deviceFPService: DeviceFPService?
     private let refreshCoordinator: SessionRefreshCoordinator?
+    private let noteSnapshotCache: (any NoteSnapshotCaching)?
 
     public init(
         sessionStore: any SessionStoring,
@@ -40,7 +41,8 @@ public final class AccountService: Sendable {
         gachaLinker: any GachaProfileLinking,
         bindingService: any BindingServing,
         deviceFPService: DeviceFPService?,
-        refreshCoordinator: SessionRefreshCoordinator?
+        refreshCoordinator: SessionRefreshCoordinator?,
+        noteSnapshotCache: (any NoteSnapshotCaching)? = nil
     ) {
         self.sessionStore = sessionStore
         self.templateStore = templateStore
@@ -50,6 +52,7 @@ public final class AccountService: Sendable {
         self.bindingService = bindingService
         self.deviceFPService = deviceFPService
         self.refreshCoordinator = refreshCoordinator
+        self.noteSnapshotCache = noteSnapshotCache
     }
 
     /// 按 `(region, aid)` 去重落盘并原地升级。
@@ -160,6 +163,7 @@ public final class AccountService: Sendable {
         try await roleStore.deleteRoles(accountID: id)
         try await checkinLogStore.deleteLogs(accountID: id)
         try await gachaLinker.detachAccount(accountID: id)
+        noteSnapshotCache?.removeSnapshots(forAccountID: id)
         MiraLog.auth.info("Removed account=\(MiraLog.shortID(id), privacy: .public) while preserving gacha history")
     }
 

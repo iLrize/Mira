@@ -1,5 +1,6 @@
 import FeatureGacha
 import FeatureLedger
+import FeatureNotes
 import MiraDomain
 import MiraUI
 import SwiftUI
@@ -33,6 +34,8 @@ struct GameWorkspaceHubView: View {
             .miraCompactTabTitle(String(localized: .tabGames))
             .navigationDestination(for: GameSection.self) { section in
                 switch section {
+                case .notes:
+                    NotesDetailView(viewModel: coordinator.notesViewModel)
                 case .gacha:
                     GachaWorkspaceView(
                         viewModel: coordinator.gachaViewModel,
@@ -58,6 +61,32 @@ struct GameWorkspaceHubView: View {
     @ViewBuilder
     private func sectionCard(section: GameSection, game: GameID) -> some View {
         switch section {
+        case .notes:
+            let notesVM = coordinator.notesViewModel
+            let hasRole = coordinator.activeRole != nil
+            if hasRole {
+                NavigationLink(value: GameSection.notes) {
+                    NotesHubSummaryCard(
+                        game: game,
+                        snapshot: notesVM.activeSnapshot,
+                        hasBoundRole: true,
+                        isLoading: notesVM.isLoadingActive,
+                        errorPresentation: notesVM.activeError,
+                        onRetry: { Task { await notesVM.refreshActive() } }
+                    )
+                }
+                .buttonStyle(.plain)
+            } else {
+                NotesHubSummaryCard(
+                    game: game,
+                    snapshot: nil,
+                    hasBoundRole: false,
+                    isLoading: false,
+                    errorPresentation: nil,
+                    onRetry: {}
+                )
+            }
+
         case .gacha:
             NavigationLink(value: GameSection.gacha) {
                 GachaHubSummaryCard(

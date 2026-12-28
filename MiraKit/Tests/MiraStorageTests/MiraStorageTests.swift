@@ -243,4 +243,40 @@ struct MiraStorageTests {
         #expect(try await logStore.recentLogs(limit: 10).isEmpty)
         #expect(try await roleStore.roles(accountID: accountID).isEmpty)
     }
+
+    @Test("FileNoteSnapshotCache 多任务并发写入不互相覆盖丢失快照")
+    func fileNoteSnapshotCacheConcurrentWritesDoNotLoseData() async {
+        let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(
+            "mira_notes_test_\(UUID().uuidString)",
+            isDirectory: true
+        )
+        let fileURL = tempDir.appendingPathComponent("cache.json")
+        let cache = FileNoteSnapshotCache(customFileURL: fileURL)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+
+        let accountID = UUID()
+        await withTaskGroup(of: Void.self) { group in
+            for idx in 1...8 {
+                group.addTask {
+                    let snapshot = GameNoteSnapshot.genshin(
+                        GenshinNoteSnapshot(
+                            accountID: accountID,
+                            region: .cn,
+                            roleUID: "10000000\(idx)",
+                            roleNickname: "Role\(idx)",
+                            currentResin: 100 + idx,
+                            resinRecoverySeconds: 3_600
+                        )
+                    )
+                    cache.save(snapshot)
+                }
+            }
+        }
+
+        let loaded = cache.loadAll()
+        #expect(loaded.count == 8)
+        for idx in 1...8 {
+            #expect(loaded[GameNoteSnapshot.cacheKey(game: .genshin, uid: "10000000\(idx)")] != nil)
+        }
+    }
 }

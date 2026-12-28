@@ -4,4 +4,13 @@ import Foundation
 public protocol AppPreferencesStoring: Sendable {
     func checkinNotificationMode() -> CheckinNotificationMode
     func setCheckinNotificationMode(_ mode: CheckinNotificationMode)
+
+    func noteDisplayPolicy() -> NoteDisplayPolicy
+    func saveNoteDisplayPolicy(_ policy: NoteDisplayPolicy)
+    func resetNoteDisplayPolicy()
+
+    func isStaminaAlertEnabled() -> Bool
+    func setStaminaAlertEnabled(_ enabled: Bool)
+    func staminaAlertLeadOption() -> StaminaNotificationLeadOption
+    func setStaminaAlertLeadOption(_ option: StaminaNotificationLeadOption)
 }

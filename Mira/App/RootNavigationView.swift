@@ -1,5 +1,6 @@
 import FeatureAccounts
 import FeatureCheckin
+import FeatureNotes
 import MiraDomain
 import MiraUI
 import SwiftUI
@@ -73,6 +74,14 @@ private struct ActiveWorkspaceShell: View {
                     viewModel: coordinator.todayViewModel,
                     onReloginRequested: { region in
                         reloginSheetRegion = region
+                    },
+                    onRefreshAccessory: {
+                        await coordinator.notesViewModel.reloadAll(forceRefresh: true)
+                    },
+                    headerAccessory: {
+                        TodayNotesStripView(viewModel: coordinator.notesViewModel) { role in
+                            coordinator.openRoute(.notes(game: role.game, uid: role.uid), preselectedRole: role)
+                        }
                     }
                 )
             }
@@ -91,6 +100,9 @@ private struct ActiveWorkspaceShell: View {
                     buildVariantName: container.buildVariantName,
                     onAccountsChanged: {
                         Task { await coordinator.refreshAfterAccountMutation() }
+                    },
+                    onStaminaAlertChanged: {
+                        await coordinator.notesViewModel.syncStaminaNotifications()
                     }
                 )
             }

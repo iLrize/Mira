@@ -630,6 +630,74 @@
         }
       }
     },
+    "notifications.stamina.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies only to visible notes on Today. Schedules recalibrate automatically on refresh."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅对「今日」便笺中显示的角色生效，刷新便笺时自动校准提醒时间。"
+          }
+        }
+      }
+    },
+    "notifications.stamina.header" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stamina Alerts"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时便笺提醒"
+          }
+        }
+      }
+    },
+    "notifications.stamina.timing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alert Timing"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒时机"
+          }
+        }
+      }
+    },
+    "notifications.stamina.toggle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stamina Cap Alerts"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体力满额提醒"
+          }
+        }
+      }
+    },
     "notifications.test.body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -868,6 +936,23 @@
         }
       }
     },
+    "settings.status.checkin.and.stamina" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-In & Stamina"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "签到与体力"
+          }
+        }
+      }
+    },
     "settings.status.issues.only" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -915,6 +1000,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未开启权限"
+          }
+        }
+      }
+    },
+    "settings.status.stamina.only" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stamina Only"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅体力提醒"
           }
         }
       }

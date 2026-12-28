@@ -20,6 +20,7 @@ struct SettingsRootView: View {
     let accountService: AccountService
     let buildVariantName: String
     let onAccountsChanged: @MainActor () -> Void
+    let onStaminaAlertChanged: @MainActor () async -> Void
 
     @State private var showingAddAccount = false
 
@@ -115,10 +116,20 @@ struct SettingsRootView: View {
                 NotificationSettingsView(
                     buildVariantName: buildVariantName,
                     notificationMode: notificationViewModel.notificationMode,
+                    staminaAlertEnabled: notificationViewModel.staminaAlertEnabled,
+                    staminaAlertLeadOption: notificationViewModel.staminaAlertLeadOption,
                     notificationAuthStatus: notificationViewModel.notificationAuthStatus,
                     notificationFeedback: notificationViewModel.notificationFeedback,
                     onSelectMode: { nextMode in
                         await notificationViewModel.updateNotificationMode(nextMode)
+                    },
+                    onToggleStaminaAlert: { enabled in
+                        await notificationViewModel.updateStaminaAlertEnabled(enabled)
+                        await onStaminaAlertChanged()
+                    },
+                    onSelectStaminaLeadOption: { option in
+                        notificationViewModel.updateStaminaAlertLeadOption(option)
+                        await onStaminaAlertChanged()
                     },
                     onRequestPermission: {
                         await notificationViewModel.requestNotificationAuthorization()

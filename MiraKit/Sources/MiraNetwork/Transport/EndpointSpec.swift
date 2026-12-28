@@ -21,6 +21,7 @@ public enum EndpointHost: Sendable, Hashable {
     case passport
     case bbs
     case takumi
+    case takumiRecord
     case hk4eAPI
     case checkin
     case accountOS
@@ -45,6 +46,10 @@ public enum EndpointHost: Sendable, Hashable {
             return "https://api-takumi.mihoyo.com"
         case (.takumi, .os):
             return "https://sg-public-api.hoyolab.com"
+        case (.takumiRecord, .cn):
+            return "https://api-takumi-record.mihoyo.com"
+        case (.takumiRecord, .os):
+            return "https://bbs-api-os.hoyolab.com"
         case (.hk4eAPI, .cn):
             return "https://hk4e-api.mihoyo.com"
         case (.hk4eAPI, .os):

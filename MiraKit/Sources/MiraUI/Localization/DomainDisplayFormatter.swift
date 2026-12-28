@@ -74,6 +74,14 @@ public nonisolated enum DomainDisplayFormatter {
         }
     }
 
+    public static func staminaLeadOption(_ option: StaminaNotificationLeadOption) -> String {
+        switch option {
+        case .atFull: String(localized: .staminaLeadAtFull)
+        case .oneHourBefore: String(localized: .staminaLeadOneHour)
+        case .twoHoursBefore: String(localized: .staminaLeadTwoHours)
+        }
+    }
+
     public static func ledgerCurrencyName(_ currency: LedgerCurrencyType, game: GameID) -> String {
         switch (game, currency) {
         case (.genshin, .primary): String(localized: .ledgerCurrencyPrimogems)
@@ -111,6 +119,52 @@ public nonisolated enum DomainDisplayFormatter {
 
     public static func ledgerMonthOverMonth(_ badge: LedgerMonthSummary.MonthOverMonthBadge) -> String {
         String(localized: .ledgerMonthOverMonth(badge.deltaText))
+    }
+
+    public static func notePrimaryResourceName(for game: GameID) -> String {
+        switch game {
+        case .genshin: String(localized: .noteResourceGenshin)
+        case .starRail: String(localized: .noteResourceStarRail)
+        case .zzz: String(localized: .noteResourceZzz)
+        default: String(localized: .noteResourceDefault)
+        }
+    }
+
+    public static func noteRemainingShort(for snapshot: GameNoteSnapshot, at now: Date = Date()) -> String {
+        let secs = snapshot.remainingSeconds(at: now)
+        guard secs > 0, snapshot.projectedPrimaryValue(at: now) < snapshot.maxPrimaryValue else {
+            return String(localized: .noteRecoveryFull)
+        }
+        let totalMinutes = max(1, (secs + 59) / 60)
+        let hours = totalMinutes / 60
+        let minutes = totalMinutes % 60
+        if hours > 0 {
+            return minutes > 0 ? "\(hours)h \(minutes)m" : "\(hours)h"
+        }
+        return "\(minutes)m"
+    }
+
+    public static func noteFullClock(
+        for snapshot: GameNoteSnapshot,
+        at now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> String {
+        guard !snapshot.isFull(at: now) else {
+            return String(localized: .noteRecoveryFull)
+        }
+        let target = snapshot.fullRecoveryDate
+        let comps = calendar.dateComponents([.month, .day, .hour, .minute], from: target)
+        let clock = String(format: "%02d:%02d", comps.hour ?? 0, comps.minute ?? 0)
+        if calendar.isDate(target, inSameDayAs: now) {
+            return String(localized: .noteRecoveryFullToday(clock))
+        }
+        if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now),
+            calendar.isDate(target, inSameDayAs: tomorrow)
+        {
+            return String(localized: .noteRecoveryFullTomorrow(clock))
+        }
+        let dateClock = "\(comps.month ?? 1)/\(comps.day ?? 1) \(clock)"
+        return String(localized: .noteRecoveryFullDate(dateClock))
     }
 
     // MARK: - 跨模块角色与档案展示名（集中处理空昵称、OS 端 nickname == uid 去重与区服回退）
@@ -168,6 +222,30 @@ public nonisolated enum DomainDisplayFormatter {
 
         let subtitle = subtitleParts.isEmpty ? uid : subtitleParts.joined(separator: " · ")
         return RoleSwitcherItem(title: title, subtitle: subtitle)
+    }
+
+    /// 供实时便笺卡片与小组件配置页使用的角色身份副标题（优先角色昵称，同游戏多角色时附账号别名去歧义）。
+    public static func roleIdentitySubtitle(
+        for role: GameRole,
+        session: AccountSession?,
+        sameGameCount: Int
+    ) -> String {
+        let nickname = validRoleNickname(role.nickname, uid: role.uid)
+        let alias = trimmedNonEmpty(session?.customAlias)
+
+        if let nickname {
+            if sameGameCount > 1, let alias, alias != nickname {
+                return "\(nickname) · \(alias)"
+            }
+            return nickname
+        }
+        if let alias {
+            return alias
+        }
+        if let displayName = trimmedNonEmpty(session?.effectiveDisplayName) {
+            return displayName
+        }
+        return role.uid
     }
 
     public static func serverName(for regionCode: String) -> String? {

@@ -6,9 +6,13 @@ import UserNotifications
 struct NotificationSettingsView: View {
     let buildVariantName: String
     let notificationMode: CheckinNotificationMode
+    let staminaAlertEnabled: Bool
+    let staminaAlertLeadOption: StaminaNotificationLeadOption
     let notificationAuthStatus: UNAuthorizationStatus
     let notificationFeedback: String?
     let onSelectMode: @MainActor (CheckinNotificationMode) async -> Void
+    let onToggleStaminaAlert: @MainActor (Bool) async -> Void
+    let onSelectStaminaLeadOption: @MainActor (StaminaNotificationLeadOption) async -> Void
     let onRequestPermission: @MainActor () async -> Void
     let onOpenSystemSettings: @MainActor () -> Void
     let onSendTestNotification: @MainActor () async -> Void
@@ -16,18 +20,26 @@ struct NotificationSettingsView: View {
     init(
         buildVariantName: String = "Mira",
         notificationMode: CheckinNotificationMode = .all,
+        staminaAlertEnabled: Bool = false,
+        staminaAlertLeadOption: StaminaNotificationLeadOption = .oneHourBefore,
         notificationAuthStatus: UNAuthorizationStatus = .notDetermined,
         notificationFeedback: String? = nil,
         onSelectMode: @escaping @MainActor (CheckinNotificationMode) async -> Void = { _ in },
+        onToggleStaminaAlert: @escaping @MainActor (Bool) async -> Void = { _ in },
+        onSelectStaminaLeadOption: @escaping @MainActor (StaminaNotificationLeadOption) async -> Void = { _ in },
         onRequestPermission: @escaping @MainActor () async -> Void = {},
         onOpenSystemSettings: @escaping @MainActor () -> Void = {},
         onSendTestNotification: @escaping @MainActor () async -> Void = {}
     ) {
         self.buildVariantName = buildVariantName
         self.notificationMode = notificationMode
+        self.staminaAlertEnabled = staminaAlertEnabled
+        self.staminaAlertLeadOption = staminaAlertLeadOption
         self.notificationAuthStatus = notificationAuthStatus
         self.notificationFeedback = notificationFeedback
         self.onSelectMode = onSelectMode
+        self.onToggleStaminaAlert = onToggleStaminaAlert
+        self.onSelectStaminaLeadOption = onSelectStaminaLeadOption
         self.onRequestPermission = onRequestPermission
         self.onOpenSystemSettings = onOpenSystemSettings
         self.onSendTestNotification = onSendTestNotification
@@ -46,7 +58,7 @@ struct NotificationSettingsView: View {
                     permissionStatusBadge
                 }
 
-                if notificationMode != .off {
+                if notificationMode != .off || staminaAlertEnabled {
                     permissionActionRow
                 }
 
@@ -57,6 +69,22 @@ struct NotificationSettingsView: View {
                 }
             } header: {
                 Text(.notificationsSectionHeader)
+            }
+
+            Section {
+                Toggle(.notificationsStaminaToggle, isOn: staminaAlertBinding)
+
+                if staminaAlertEnabled {
+                    Picker(.notificationsStaminaTiming, selection: staminaLeadBinding) {
+                        ForEach(StaminaNotificationLeadOption.allCases) { option in
+                            Text(DomainDisplayFormatter.staminaLeadOption(option)).tag(option)
+                        }
+                    }
+                }
+            } header: {
+                Text(.notificationsStaminaHeader)
+            } footer: {
+                Text(.notificationsStaminaFooter)
             }
 
             Section {
@@ -80,6 +108,24 @@ struct NotificationSettingsView: View {
             get: { notificationMode },
             set: { nextMode in
                 Task { await onSelectMode(nextMode) }
+            }
+        )
+    }
+
+    private var staminaAlertBinding: Binding<Bool> {
+        Binding(
+            get: { staminaAlertEnabled },
+            set: { next in
+                Task { await onToggleStaminaAlert(next) }
+            }
+        )
+    }
+
+    private var staminaLeadBinding: Binding<StaminaNotificationLeadOption> {
+        Binding(
+            get: { staminaAlertLeadOption },
+            set: { next in
+                Task { await onSelectStaminaLeadOption(next) }
             }
         )
     }
