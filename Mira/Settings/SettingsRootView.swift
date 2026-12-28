@@ -19,6 +19,7 @@ struct SettingsRootView: View {
     let extraAuthFlows: [any AuthFlowPresenting]
     let accountService: AccountService
     let buildVariantName: String
+    @Binding var isDemoMode: Bool
     let onAccountsChanged: @MainActor () -> Void
     let onStaminaAlertChanged: @MainActor () async -> Void
 
@@ -34,11 +35,13 @@ struct SettingsRootView: View {
             }
             .miraCompactTabTitle(String(localized: .tabSettings))
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        showingAddAccount = true
-                    } label: {
-                        Label(.settingsAccountsAdd, systemImage: "plus")
+                if !isDemoMode {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            showingAddAccount = true
+                        } label: {
+                            Label(.settingsAccountsAdd, systemImage: "plus")
+                        }
                     }
                 }
             }
@@ -173,6 +176,7 @@ struct SettingsRootView: View {
                 DiagnosticsView(configVersion: accountsViewModel.configVersion)
             }
 
+            Toggle(.settingsDemoMode, isOn: $isDemoMode)
         }
     }
 

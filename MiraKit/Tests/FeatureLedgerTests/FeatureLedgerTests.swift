@@ -1,4 +1,5 @@
 import Foundation
+import MiraDemo
 import MiraDomain
 import MiraNetwork
 import Synchronization
@@ -384,6 +385,36 @@ struct FeatureLedgerTests {
 
         await vm.refreshCurrentMonth()
         #expect(service.detailCallCount.withLock { $0 } == 0)
+    }
+
+    @Test("DemoLedgerService 为三款国服演示角色提供完整月报与明细样本")
+    func demoLedgerService() async throws {
+        let demo = DemoLedgerService()
+        let role = GameRole(
+            accountID: UUID(),
+            accountRegion: .cn,
+            game: .genshin,
+            gameBiz: "hk4e_cn",
+            regionCode: "cn_gf01",
+            regionName: "天空岛",
+            uid: "100000101",
+            nickname: "旅行者",
+            level: 60,
+            isChosen: true,
+            isOfficial: true
+        )
+        let summary = try await demo.fetchMonthSummary(role: role, month: nil)
+        #expect(summary.primaryAmount > 0)
+        #expect(!summary.categories.isEmpty)
+
+        let page = try await demo.fetchMonthDetail(
+            role: role,
+            month: summary.currentMonth,
+            currencyType: .primary,
+            page: 1,
+            pageSize: 20
+        )
+        #expect(!page.entries.isEmpty)
     }
 
     @Test("LedgerWorkspaceViewModel 快速切换游戏时丢弃先发后到的旧月报响应")

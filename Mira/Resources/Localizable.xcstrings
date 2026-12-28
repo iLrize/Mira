@@ -35,6 +35,40 @@
         }
       }
     },
+    "demo.banner.active" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo Mode Active"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前处于演示模式"
+          }
+        }
+      }
+    },
+    "demo.banner.exit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出"
+          }
+        }
+      }
+    },
     "diagnostics.copied.toast" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -868,6 +902,23 @@
         }
       }
     },
+    "settings.demo.mode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo Mode"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "演示模式"
+          }
+        }
+      }
+    },
     "settings.device.templates" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1153,6 +1204,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "诊断代码：%@"
+          }
+        }
+      }
+    },
+    "welcome.enter.demo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Demo Mode"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "进入演示模式"
           }
         }
       }

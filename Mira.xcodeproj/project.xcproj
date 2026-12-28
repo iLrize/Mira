@@ -78,6 +78,9 @@
           "product-name": "FeatureNotes",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "product-name": "MiraDemo",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "MiraDomain",
           "build-phase": { "build-phase": "frameworks" },
         }, {
@@ -156,6 +159,9 @@
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "product-name": "MiraAuthDirect",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "MiraDemo",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "product-name": "MiraDomain",

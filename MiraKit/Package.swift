@@ -24,6 +24,7 @@ let package = Package(
         .library(name: "MiraDomain", targets: ["MiraDomain"]),
         .library(name: "MiraNetwork", targets: ["MiraNetwork"]),
         .library(name: "MiraStorage", targets: ["MiraStorage"]),
+        .library(name: "MiraDemo", targets: ["MiraDemo"]),
         .library(name: "MiraUI", targets: ["MiraUI"]),
         .library(name: "MiraAuthDirect", targets: ["MiraAuthDirect"]),
         .library(name: "FeatureAccounts", targets: ["FeatureAccounts"]),
@@ -41,6 +42,12 @@ let package = Package(
         .target(
             name: "MiraStorage",
             dependencies: ["MiraDomain", .product(name: "GRDB", package: "GRDB.swift")],
+            swiftSettings: coreSettings
+        ),
+        .target(
+            name: "MiraDemo",
+            dependencies: ["MiraDomain"],
+            resources: [.process("Resources")],
             swiftSettings: coreSettings
         ),
         .target(
@@ -108,22 +115,22 @@ let package = Package(
         ),
         .testTarget(
             name: "FeatureCheckinTests",
-            dependencies: ["MiraDomain", "MiraUI", "FeatureCheckin"],
+            dependencies: ["MiraDomain", "MiraDemo", "MiraUI", "FeatureCheckin"],
             swiftSettings: coreSettings
         ),
         .testTarget(
             name: "FeatureGachaTests",
-            dependencies: ["MiraDomain", "MiraNetwork", "MiraStorage", "MiraUI", "FeatureGacha"],
+            dependencies: ["MiraDomain", "MiraNetwork", "MiraStorage", "MiraDemo", "MiraUI", "FeatureGacha"],
             swiftSettings: coreSettings
         ),
         .testTarget(
             name: "FeatureLedgerTests",
-            dependencies: ["MiraDomain", "MiraNetwork", "MiraUI", "FeatureLedger"],
+            dependencies: ["MiraDomain", "MiraNetwork", "MiraDemo", "MiraUI", "FeatureLedger"],
             swiftSettings: coreSettings
         ),
         .testTarget(
             name: "FeatureNotesTests",
-            dependencies: ["MiraDomain", "MiraNetwork", "MiraUI", "FeatureNotes"],
+            dependencies: ["MiraDomain", "MiraNetwork", "MiraDemo", "MiraUI", "FeatureNotes"],
             swiftSettings: coreSettings
         ),
     ]

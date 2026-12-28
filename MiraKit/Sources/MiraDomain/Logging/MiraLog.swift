@@ -15,6 +15,7 @@ public enum MiraLog {
     public static let notes = Logger(subsystem: subsystem, category: "notes")
     public static let intents = Logger(subsystem: subsystem, category: "intents")
     public static let ui = Logger(subsystem: subsystem, category: "ui")
+    public static let demo = Logger(subsystem: subsystem, category: "demo")
 
     /// 截取内部随机 UUID 前 8 位用于日志串联，既可定位同一账号链路又不暴露真实通行证 ID。
     public static func shortID(_ uuid: UUID) -> String {

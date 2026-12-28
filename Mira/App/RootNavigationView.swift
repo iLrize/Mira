@@ -5,21 +5,24 @@ import MiraDomain
 import MiraUI
 import SwiftUI
 
-/// 应用根视图：绑定当前环境的 `WorkspaceCoordinator`、冷启动欢迎页与主工作区 Tab。
+/// 应用根视图：绑定当前 `WorkspaceCoordinator`、欢迎页与演示模式顶条。
 struct RootNavigationView: View {
     @Bindable var dependencies: AppDependencies
 
     var body: some View {
         ActiveWorkspaceShell(
             coordinator: dependencies.activeCoordinator,
-            startupError: dependencies.startupError
+            startupError: dependencies.isDemoMode ? nil : dependencies.startupError,
+            isDemoMode: $dependencies.isDemoMode
         )
+        .id(dependencies.isDemoMode)
     }
 }
 
 private struct ActiveWorkspaceShell: View {
     @Bindable var coordinator: WorkspaceCoordinator
     let startupError: MiraError?
+    @Binding var isDemoMode: Bool
 
     @State private var reloginSheetRegion: AccountRegion?
     @State private var showingWelcomeAddAccount = false
@@ -27,17 +30,25 @@ private struct ActiveWorkspaceShell: View {
     private var container: AppContainer { coordinator.container }
 
     var body: some View {
-        Group {
-            if coordinator.shouldShowColdStartWelcome {
-                WelcomeView(
-                    startupError: startupError,
-                    onAddAccount: { showingWelcomeAddAccount = true }
-                )
-            } else {
-                mainTabView
+        // 占位布局，避免覆盖下方导航栏。
+        VStack(spacing: 0) {
+            if container.isDemo {
+                demoModeStatusStrip
             }
+
+            Group {
+                if coordinator.shouldShowColdStartWelcome {
+                    WelcomeView(
+                        startupError: startupError,
+                        onAddAccount: { showingWelcomeAddAccount = true },
+                        onEnterDemoMode: { isDemoMode = true }
+                    )
+                } else {
+                    mainTabView
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onOpenURL { url in
             if let route = MiraDeepLink.parse(url) {
                 coordinator.openRoute(route)
@@ -64,6 +75,29 @@ private struct ActiveWorkspaceShell: View {
         }
         .task {
             await coordinator.bootstrap()
+        }
+    }
+
+    private var demoModeStatusStrip: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: MiraSpacing.xSmall) {
+                Image(systemName: "flask")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(MiraSemanticColor.accent)
+                Text(.demoBannerActive)
+                    .font(.caption.weight(.medium))
+                Spacer()
+                Button(.demoBannerExit) {
+                    isDemoMode = false
+                }
+                .font(.caption.weight(.semibold))
+                .buttonStyle(.bordered)
+                .controlSize(.mini)
+            }
+            .padding(.horizontal, MiraSpacing.medium)
+            .padding(.vertical, 6)
+            .background(MiraSurface.elevated)
+            Divider().overlay(MiraSurface.hairline)
         }
     }
 
@@ -98,6 +132,7 @@ private struct ActiveWorkspaceShell: View {
                     extraAuthFlows: container.extraAuthFlows,
                     accountService: container.accountService,
                     buildVariantName: container.buildVariantName,
+                    isDemoMode: $isDemoMode,
                     onAccountsChanged: {
                         Task { await coordinator.refreshAfterAccountMutation() }
                     },

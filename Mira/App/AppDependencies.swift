@@ -4,6 +4,7 @@ import FeatureGacha
 import FeatureLedger
 import FeatureNotes
 import Foundation
+import MiraDemo
 import MiraDomain
 import MiraNetwork
 import MiraStorage
@@ -14,9 +15,10 @@ import Observation
     import MiraAuthDirect
 #endif
 
-/// 应用运行环境的完整依赖装配快照。
+/// 单一运行环境（生产或演示）的依赖容器快照；切换演示模式时热替换本实例，Feature 层无 `isDemoMode` 分支。
 @MainActor
 struct AppContainer {
+    let isDemo: Bool
     let buildVariantName: String
     let configProvider: any ProtocolConfigProviding
     let sessionStore: any SessionStoring
@@ -34,12 +36,16 @@ struct AppContainer {
     let extraAuthFlows: [any AuthFlowPresenting]
 }
 
-/// 进程级 Composition Root：在 `MiraApp.init()` 阶段同步构造，底层容器异常时降级为内存库而不崩溃。
+/// 进程级 Composition Root：在 `MiraApp.init()` 同步构造以服务前台 UI 与后台 `AppIntents`；容器异常时降级内存库并暴露 `startupError`。
 @MainActor
 @Observable
 final class AppDependencies {
+    private static let demoModeDefaultsKey = "mira.isDemoMode"
+
     let realContainer: AppContainer
+    let demoContainer: AppContainer
     let realCoordinator: WorkspaceCoordinator
+    let demoCoordinator: WorkspaceCoordinator
     let captchaPresenter: CaptchaModalPresenter
     let webFallbackVerifier: WebViewFallbackVerifier
     #if MIRA_DIRECT_AUTH
@@ -49,14 +55,25 @@ final class AppDependencies {
     let checkinIntentDependencies: CheckinIntentDependencies
     let startupError: MiraError?
 
+    var isDemoMode: Bool {
+        didSet {
+            UserDefaults.standard.set(isDemoMode, forKey: Self.demoModeDefaultsKey)
+        }
+    }
+
     private var lastForegroundRefreshAt: Date?
 
-    var activeCoordinator: WorkspaceCoordinator { realCoordinator }
+    var activeCoordinator: WorkspaceCoordinator {
+        isDemoMode ? demoCoordinator : realCoordinator
+    }
 
     init() {
+        let savedDemoMode = UserDefaults.standard.bool(forKey: Self.demoModeDefaultsKey)
+        self.isDemoMode = savedDemoMode
+
         let captchaPresenter = CaptchaModalPresenter()
-        self.captchaPresenter = captchaPresenter
         let webFallbackVerifier = WebViewFallbackVerifier()
+        self.captchaPresenter = captchaPresenter
         self.webFallbackVerifier = webFallbackVerifier
 
         let configProvider = BundledProtocolConfig()
@@ -65,7 +82,7 @@ final class AppDependencies {
         let keychainStore = SharedKeychainStore(backend: keychainBackend, syncPolicy: .localOnly)
         self.keychainStore = keychainStore
 
-        // 优先打开 App Group 共享库；若容器权限异常则记录诊断错误并回退至只读安全态，绝不 fatalError。
+        // 容器权限异常时回退内存库并记录 startupError，避免冷启动崩溃。
         let database: MiraDatabase
         let capturedStartupError: MiraError?
         do {
@@ -110,9 +127,9 @@ final class AppDependencies {
             captchaSolver: captchaPresenter
         )
         let cnMissionsAPI = CNMissionsAPI(pipeline: pipeline)
-        let preferencesStore = AppGroupPreferencesStore.shared
         let ledgerAPI = LedgerAPI(pipeline: pipeline)
         let noteSnapshotCache = FileNoteSnapshotCache.shared
+        let preferencesStore = AppGroupPreferencesStore.shared
         let notesAPI = NotesAPI(pipeline: pipeline, snapshotCache: noteSnapshotCache)
         let gachaAuthAPI = GachaAuthAPI(pipeline: pipeline, sessionStore: keychainStore)
         let genshinGachaAPI = GenshinGachaAPI(pipeline: pipeline)
@@ -180,6 +197,7 @@ final class AppDependencies {
         #endif
 
         self.realContainer = AppContainer(
+            isDemo: false,
             buildVariantName: buildVariantName,
             configProvider: configProvider,
             sessionStore: keychainStore,
@@ -197,6 +215,59 @@ final class AppDependencies {
             extraAuthFlows: extraFlows
         )
 
+        // 演示容器全量绑定内存实现，隔离网络、磁盘与 Keychain。
+        let demoEnv = DemoEnvironment()
+        let demoNoteCache = InMemoryNoteSnapshotCache()
+        let demoPreferences = InMemoryPreferencesStore()
+        let demoAccountService = AccountService(
+            sessionStore: demoEnv,
+            templateStore: demoEnv,
+            roleStore: demoEnv,
+            checkinLogStore: demoEnv,
+            gachaLinker: demoEnv,
+            bindingService: demoEnv,
+            deviceFPService: nil,
+            refreshCoordinator: nil,
+            noteSnapshotCache: demoNoteCache
+        )
+        let demoCheckinRunner = CheckinQueueRunner(
+            sessionStore: demoEnv,
+            roleStore: demoEnv,
+            checkinService: demoEnv,
+            cnMissionsService: demoEnv,
+            logStore: demoEnv,
+            preferencesStore: demoPreferences
+        )
+        let demoGachaSyncService = GachaSyncService(
+            genshinStore: demoEnv,
+            starRailStore: demoEnv,
+            zzzStore: demoEnv
+        )
+        let demoGachaArchiveService = GachaArchiveService(
+            genshinStore: demoEnv,
+            starRailStore: demoEnv,
+            zzzStore: demoEnv
+        )
+        self.demoContainer = AppContainer(
+            isDemo: true,
+            buildVariantName: buildVariantName,
+            configProvider: configProvider,
+            sessionStore: demoEnv,
+            roleStore: demoEnv,
+            noteSnapshotCache: demoNoteCache,
+            preferencesStore: demoPreferences,
+            ledgerService: DemoLedgerService(),
+            notesService: DemoNotesService(),
+            checkinQueueRunner: demoCheckinRunner,
+            gachaSyncService: demoGachaSyncService,
+            gachaArchiveService: demoGachaArchiveService,
+            accountService: demoAccountService,
+            accountAuthService: sharedAuthService,
+            refreshCoordinator: nil,
+            extraAuthFlows: extraFlows
+        )
+
+        // 后台 Intent 始终绑定真实容器，并在执行前失效进程内 Keychain 缓存。
         self.checkinIntentDependencies = CheckinIntentDependencies(
             queueRunner: realCheckinRunner,
             preferencesStore: preferencesStore,
@@ -206,14 +277,18 @@ final class AppDependencies {
         )
 
         self.realCoordinator = WorkspaceCoordinator(container: self.realContainer)
+        self.demoCoordinator = WorkspaceCoordinator(container: self.demoContainer)
     }
 
     func handleNotificationRoute(_ route: MiraDeepLink.Route) {
         activeCoordinator.openRoute(route)
     }
 
-    /// 前台激活节流刷新（60s 内不重复）：失效跨进程 Keychain 缓存并对具备 `fullSToken` 的账号执行静默预换票。
+    /// 前台激活节流刷新（60s）：失效 Keychain 缓存并对 `fullSToken` 账号执行静默预换票。
     func handleReturnToForeground() async {
+        guard !isDemoMode else {
+            return
+        }
         let now = Date()
         if let last = lastForegroundRefreshAt, now.timeIntervalSince(last) < 60 {
             return
@@ -228,6 +303,7 @@ final class AppDependencies {
                 await refreshCoordinator.preRefreshIfNeeded(for: session.id, now: now)
             }
         }
+        // 同步另一 Target / 快捷指令 / 小组件在后台期间产生的账号、签到与便笺变更。
         await realCoordinator.refreshOnForeground()
     }
 

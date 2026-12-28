@@ -59,7 +59,7 @@ final class WorkspaceCoordinator {
             notesService: container.notesService,
             snapshotCache: container.noteSnapshotCache,
             preferencesStore: container.preferencesStore,
-            enablesSystemIntegrations: true
+            enablesSystemIntegrations: !container.isDemo
         )
         self.accountsViewModel = AccountsViewModel(
             accountService: container.accountService,
@@ -76,7 +76,7 @@ final class WorkspaceCoordinator {
     // MARK: - 派生只读上下文
 
     var shouldShowColdStartWelcome: Bool {
-        hasBootstrapped && sessions.isEmpty
+        !container.isDemo && hasBootstrapped && sessions.isEmpty
     }
 
     var profilesForSelectedGame: [GachaProfile] {

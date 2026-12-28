@@ -2,10 +2,11 @@ import MiraDomain
 import MiraUI
 import SwiftUI
 
-/// 0 账号欢迎页：展示应用标识、可选存储异常诊断与添加账号入口。
+/// 0 账号欢迎页：展示应用标识、可选存储异常诊断、添加账号与演示模式入口。
 struct WelcomeView: View {
     let startupError: MiraError?
     let onAddAccount: () -> Void
+    let onEnterDemoMode: () -> Void
 
     var body: some View {
         NavigationStack {
@@ -50,6 +51,13 @@ struct WelcomeView: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+
+                    Button(action: onEnterDemoMode) {
+                        Text(.welcomeEnterDemo)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
                     .controlSize(.large)
                 }
                 .padding(.horizontal, MiraSpacing.large)

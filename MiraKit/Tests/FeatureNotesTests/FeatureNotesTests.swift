@@ -1,4 +1,5 @@
 import Foundation
+import MiraDemo
 import MiraDomain
 import MiraNetwork
 import Testing
@@ -115,6 +116,55 @@ struct FeatureNotesTests {
         #expect(osDomain.currentResin == 140)
         #expect(osDomain.resinRecoverySeconds == 28_800)
         #expect(osDomain.currentHomeCoin == 900)
+    }
+
+    @Test("DemoNotesService 为三款主力游戏生成有效演示便笺快照")
+    func demoNotesSnapshots() async throws {
+        let service = DemoNotesService()
+        let accountID = UUID()
+        let device = AccountDeviceState(
+            templateID: UUID(),
+            platform: .ios,
+            deviceName: "iPhone",
+            deviceModel: "iPhone17,1",
+            sysVersion: "26.0",
+            channel: "appstore",
+            porteDeviceID: "demo-1",
+            bbsDeviceID: "demo-1",
+            seedID: "seed",
+            seedTime: "0",
+            deviceFP: "38d818dc80f91",
+            fpUpdatedAt: Date()
+        )
+        let session = AccountSession(
+            id: accountID,
+            regionContext: .cn,
+            aid: "10086",
+            mid: "mid",
+            displayName: "demo",
+            credentialTier: .fullSToken,
+            deviceState: device
+        )
+
+        for game in [GameID.genshin, .starRail, .zzz] {
+            let role = GameRole(
+                accountID: accountID,
+                accountRegion: .cn,
+                game: game,
+                gameBiz: game.gameBiz(for: .cn),
+                regionCode: "cn_gf01",
+                regionName: "官服",
+                uid: "100001",
+                nickname: "Demo",
+                level: 60,
+                isChosen: true,
+                isOfficial: true
+            )
+            let snap = try await service.fetchNote(for: role, session: session)
+            #expect(snap.game == game)
+            #expect(snap.projectedPrimaryValue() > 0)
+            #expect(snap.maxPrimaryValue >= 200)
+        }
     }
 
     @Test("NoteDisplayPolicy 支持跨账号自定义排序、隐藏过滤与新增角色追加")
@@ -335,5 +385,37 @@ struct FeatureNotesTests {
         var staminaZh = LocalizedStringResource.staminaAlertBodyUpcoming("原粹树脂", 2, 200)
         staminaZh.locale = Locale(identifier: "zh-Hans")
         #expect(String(localized: staminaZh) == "原粹树脂将在约 2 小时后达到上限（200）。")
+    }
+
+    @Test("NotesWorkspaceViewModel 在账号移除后清理已删角色的内存快照与当前上下文")
+    @MainActor
+    func notesViewModelPrunesRemovedAccountSnapshots() async throws {
+        let demo = DemoEnvironment()
+        let cache = InMemoryNoteSnapshotCache()
+        let prefs = InMemoryPreferencesStore()
+        let vm = NotesWorkspaceViewModel(
+            sessionStore: demo,
+            roleStore: demo,
+            notesService: DemoNotesService(),
+            snapshotCache: cache,
+            preferencesStore: prefs,
+            enablesSystemIntegrations: false
+        )
+
+        let sessions = try await demo.allSessions()
+        let roles = try await demo.allRoles()
+        await vm.applyWorkspaceSnapshot(sessions: sessions, roles: roles, forceRefresh: true)
+        #expect(!vm.snapshotsByKey.isEmpty)
+        let firstRole = try #require(vm.allNoteRoles.first)
+        vm.preselectContext(game: firstRole.game, role: firstRole)
+        #expect(vm.activeRole != nil)
+
+        // 模拟移除全部账号：内存快照、错误映射与 activeRole 必须同步清零。
+        await vm.applyWorkspaceSnapshot(sessions: [], roles: [], forceRefresh: true)
+        #expect(vm.snapshotsByKey.isEmpty)
+        #expect(vm.allNoteRoles.isEmpty)
+        #expect(vm.noteRoles.isEmpty)
+        #expect(vm.activeRole == nil)
+        #expect(vm.activeSession == nil)
     }
 }
