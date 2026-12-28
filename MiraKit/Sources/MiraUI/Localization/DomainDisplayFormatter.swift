@@ -74,6 +74,45 @@ public nonisolated enum DomainDisplayFormatter {
         }
     }
 
+    public static func ledgerCurrencyName(_ currency: LedgerCurrencyType, game: GameID) -> String {
+        switch (game, currency) {
+        case (.genshin, .primary): String(localized: .ledgerCurrencyPrimogems)
+        case (.genshin, .secondary): String(localized: .ledgerCurrencyMora)
+        case (.starRail, .primary): String(localized: .ledgerCurrencyStellarJade)
+        case (.starRail, .secondary): String(localized: .ledgerCurrencyStarRailPass)
+        case (.zzz, .primary): String(localized: .ledgerCurrencyPolychrome)
+        case (.zzz, .secondary): String(localized: .ledgerCurrencyBoopon)
+        default:
+            currency == .primary
+                ? String(localized: .ledgerCurrencyPrimary) : String(localized: .ledgerCurrencySecondary)
+        }
+    }
+
+    public static func ledgerSectionTitle(for game: GameID) -> String {
+        switch game {
+        case .genshin: String(localized: .ledgerSectionGenshin)
+        case .starRail: String(localized: .ledgerSectionStarRail)
+        case .zzz: String(localized: .ledgerSectionZzz)
+        default: String(localized: .ledgerSectionDefault)
+        }
+    }
+
+    public static func ledgerMonthLabel(_ raw: String) -> String {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.count == 6, let month = Int(trimmed.suffix(2)) {
+            let year = String(trimmed.prefix(4))
+            return String(localized: .ledgerMonthYearMonth(year, month))
+        }
+        if let month = Int(trimmed), (1...12).contains(month) {
+            return String(localized: .ledgerMonthNumber(month))
+        }
+        return trimmed.isEmpty ? String(localized: .ledgerMonthCurrent) : trimmed
+    }
+
+    public static func ledgerMonthOverMonth(_ badge: LedgerMonthSummary.MonthOverMonthBadge) -> String {
+        String(localized: .ledgerMonthOverMonth(badge.deltaText))
+    }
+
     // MARK: - 跨模块角色与档案展示名（集中处理空昵称、OS 端 nickname == uid 去重与区服回退）
 
     public static func primaryRoleTitle(

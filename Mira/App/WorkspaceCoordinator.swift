@@ -1,6 +1,7 @@
 import FeatureAccounts
 import FeatureCheckin
 import FeatureGacha
+import FeatureLedger
 import Foundation
 import MiraDomain
 import MiraUI
@@ -30,6 +31,7 @@ final class WorkspaceCoordinator {
 
     let todayViewModel: TodayViewModel
     let gachaViewModel: GachaWorkspaceViewModel
+    let ledgerViewModel: LedgerWorkspaceViewModel
     let accountsViewModel: AccountsViewModel
     let notificationSettingsViewModel: NotificationSettingsViewModel
 
@@ -48,6 +50,7 @@ final class WorkspaceCoordinator {
             syncService: container.gachaSyncService,
             archiveService: container.gachaArchiveService
         )
+        self.ledgerViewModel = LedgerWorkspaceViewModel(service: container.ledgerService)
         self.accountsViewModel = AccountsViewModel(
             accountService: container.accountService,
             configProvider: container.configProvider
@@ -157,6 +160,7 @@ final class WorkspaceCoordinator {
         await loadSharedSnapshot()
         let game = selectedGame
         let uid = activeProfile?.uid
+        let role = activeRole
         async let gachaSync: Void = gachaViewModel.applyWorkspaceSnapshot(
             sessions: sessions,
             roles: roles,
@@ -164,15 +168,21 @@ final class WorkspaceCoordinator {
             game: game,
             uid: uid
         )
-        await gachaSync
+        async let ledgerSync: Void = {
+            await ledgerViewModel.syncContext(game: game, role: role)
+            await ledgerViewModel.refreshCurrentMonth()
+        }()
+        _ = await (gachaSync, ledgerSync)
     }
 
     func selectContext(game: GameID, uid: String?) async {
         activeRouteTask?.cancel()
         applySelection(game: game, uid: uid)
         let resolvedUID = activeProfile?.uid ?? uid
+        let resolvedRole = activeRole
         async let gachaSync: Void = gachaViewModel.selectContext(game: game, uid: resolvedUID)
-        await gachaSync
+        async let ledgerSync: Void = ledgerViewModel.syncContext(game: game, role: resolvedRole)
+        _ = await (gachaSync, ledgerSync)
     }
 
     /// 处理本地通知点击与深链跳转。
@@ -206,6 +216,7 @@ final class WorkspaceCoordinator {
     private func distributeSnapshotToWorkspaces() async {
         let game = selectedGame
         let uid = activeProfile?.uid
+        let role = activeRole
         async let gachaSync: Void = gachaViewModel.applyWorkspaceSnapshot(
             sessions: sessions,
             roles: roles,
@@ -213,7 +224,8 @@ final class WorkspaceCoordinator {
             game: game,
             uid: uid
         )
-        await gachaSync
+        async let ledgerSync: Void = ledgerViewModel.syncContext(game: game, role: role)
+        _ = await (gachaSync, ledgerSync)
     }
 
     private func applySelection(game: GameID, uid: String?) {

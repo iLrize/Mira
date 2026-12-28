@@ -11,6 +11,7 @@ public enum RequestProfile: Sendable, Hashable {
     case deviceFP
     case porte
     case appNative
+    case h5Record
     case checkin
     case operation
 }
@@ -20,6 +21,7 @@ public enum EndpointHost: Sendable, Hashable {
     case passport
     case bbs
     case takumi
+    case hk4eAPI
     case checkin
     case accountOS
     case osTakumiLegacy
@@ -43,6 +45,10 @@ public enum EndpointHost: Sendable, Hashable {
             return "https://api-takumi.mihoyo.com"
         case (.takumi, .os):
             return "https://sg-public-api.hoyolab.com"
+        case (.hk4eAPI, .cn):
+            return "https://hk4e-api.mihoyo.com"
+        case (.hk4eAPI, .os):
+            return "https://sg-hk4e-api.hoyoverse.com"
         case (.checkin, .cn):
             return "https://api-takumi.mihoyo.com"
         case (.checkin, .os):
@@ -84,19 +90,23 @@ public struct RequestOverrides: Sendable {
     public var allowAutoRefresh: Bool?
     public var extraHeaders: [String: String]
     public var timeoutSeconds: TimeInterval?
+    /// 触发战绩风控时提供给 `toolcomsrv/risk` 的游戏 ID（`2` 原神 / `6` 星铁 / `8` 绝区零）。
+    public var challengeGameID: String?
 
     public init(
         authMode: AuthMode? = nil,
         signMode: SignMode? = nil,
         allowAutoRefresh: Bool? = nil,
         extraHeaders: [String: String] = [:],
-        timeoutSeconds: TimeInterval? = nil
+        timeoutSeconds: TimeInterval? = nil,
+        challengeGameID: String? = nil
     ) {
         self.authMode = authMode
         self.signMode = signMode
         self.allowAutoRefresh = allowAutoRefresh
         self.extraHeaders = extraHeaders
         self.timeoutSeconds = timeoutSeconds
+        self.challengeGameID = challengeGameID
     }
 }
 
@@ -156,7 +166,7 @@ public struct EndpointSpec<DTO: Decodable & Sendable>: Sendable {
             return .anonymous
         case .appNative:
             return .appSToken
-        case .checkin:
+        case .h5Record, .checkin:
             return .webCookie
         }
     }
@@ -173,6 +183,8 @@ public struct EndpointSpec<DTO: Decodable & Sendable>: Sendable {
         case .appNative:
             // OS 原生全线走 DS2，CN 原生普通接口默认 DS1（如 signIn 单独覆写为 .appDS2）。
             return region == .cn ? .appDS1 : .appDS2
+        case .h5Record:
+            return .webDS2
         case .checkin:
             // CN 签到虽暂未强校验 DS，按高危头一致性原则仍附带 4X DS2；OS 签到官方无 DS。
             return region == .cn ? .webDS2 : .unsigned

@@ -80,7 +80,7 @@ public enum HeaderBuilder {
                 }
             }
 
-        case .checkin:
+        case .h5Record, .checkin:
             // H5 / 战绩 / 签到请求固定携带 client_type = 5 与 App 签发的 device_fp 以匹配 4X/OSX4 盐并降低风控。
             headers["x-rpc-client_type"] = "5"
             headers["x-rpc-app_version"] = bundle.appVersion
@@ -88,9 +88,25 @@ public enum HeaderBuilder {
             if !deviceFP.isEmpty {
                 headers["x-rpc-device_fp"] = deviceFP
             }
+            if endpoint.profile == .h5Record {
+                headers["x-rpc-device_name"] = percentEncodeHeaderIfNeeded(deviceName, platform: platform)
+                headers["x-rpc-device_model"] = deviceModel
+                headers["x-rpc-sys_version"] = sysVersion
+                headers["x-rpc-channel"] = channel
+            }
             if endpoint.region == .cn {
-                headers["Referer"] = "https://act.mihoyo.com/"
-                headers["Origin"] = "https://act.mihoyo.com"
+                headers["Referer"] =
+                    endpoint.profile == .checkin
+                    ? "https://act.mihoyo.com/"
+                    : "https://webstatic.mihoyo.com/"
+                headers["Origin"] =
+                    endpoint.profile == .checkin
+                    ? "https://act.mihoyo.com"
+                    : "https://webstatic.mihoyo.com"
+                if endpoint.profile == .h5Record {
+                    headers["x-rpc-lang"] = "zh-cn"
+                    headers["x-rpc-language"] = "zh-cn"
+                }
                 headers["User-Agent"] = h5UserAgent(
                     region: .cn,
                     platform: platform,
@@ -103,6 +119,9 @@ public enum HeaderBuilder {
                 headers["Origin"] = "https://act.hoyolab.com"
                 let osLang = MiHoYoAPILang.apiLang(for: .os)
                 headers["x-rpc-language"] = osLang
+                if endpoint.profile == .h5Record {
+                    headers["x-rpc-lang"] = osLang
+                }
                 headers["User-Agent"] = h5UserAgent(
                     region: .os,
                     platform: platform,

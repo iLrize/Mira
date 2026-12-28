@@ -1,4 +1,5 @@
 import FeatureGacha
+import FeatureLedger
 import MiraDomain
 import MiraUI
 import SwiftUI
@@ -41,6 +42,8 @@ struct GameWorkspaceHubView: View {
                             await coordinator.selectContext(game: coordinator.selectedGame, uid: nextUID)
                         }
                     }
+                case .ledger:
+                    LedgerDetailView(viewModel: coordinator.ledgerViewModel)
                 }
             }
             .refreshable {
@@ -64,6 +67,30 @@ struct GameWorkspaceHubView: View {
             }
             .buttonStyle(.plain)
 
+        case .ledger:
+            let ledgerVM = coordinator.ledgerViewModel
+            if case .available = ledgerVM.availability {
+                NavigationLink(value: GameSection.ledger) {
+                    LedgerHubSummaryCard(
+                        game: game,
+                        availability: ledgerVM.availability,
+                        summary: ledgerVM.summary,
+                        isLoading: ledgerVM.isLoadingSummary,
+                        errorPresentation: ledgerVM.errorPresentation,
+                        onRetry: { Task { await ledgerVM.refreshCurrentMonth() } }
+                    )
+                }
+                .buttonStyle(.plain)
+            } else {
+                LedgerHubSummaryCard(
+                    game: game,
+                    availability: ledgerVM.availability,
+                    summary: nil,
+                    isLoading: false,
+                    errorPresentation: nil,
+                    onRetry: {}
+                )
+            }
         }
     }
 

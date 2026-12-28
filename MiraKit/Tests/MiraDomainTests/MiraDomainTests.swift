@@ -29,7 +29,9 @@ struct MiraDomainTests {
         #expect(!GameManifest.supportsResign(game: .genshin, in: .cn))
         #expect(!GameManifest.supportsResign(game: .honkai3, in: .os))
         #expect(GameManifest.supportsResign(game: .genshin, in: .os))
-        #expect(GameManifest.availableSections(for: .genshin) == [.gacha])
+        #expect(GameManifest.supportsLedger(game: .genshin, in: .cn))
+        #expect(!GameManifest.supportsLedger(game: .genshin, in: .os))
+        #expect(GameManifest.availableSections(for: .genshin) == [.gacha, .ledger])
         #expect(GameManifest.gamesWithWorkspaceSections == [.genshin, .starRail, .zzz])
     }
 

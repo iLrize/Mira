@@ -14,6 +14,7 @@ struct DiagnosticsView: View {
         case errorsOnly
         case network
         case auth
+        case ledger
         case checkin
         case storage
 
@@ -25,6 +26,7 @@ struct DiagnosticsView: View {
             case .errorsOnly: .diagnosticsFilterErrors
             case .network: .diagnosticsFilterNetwork
             case .auth: .diagnosticsFilterAuth
+            case .ledger: .diagnosticsFilterLedger
             case .checkin: .diagnosticsFilterCheckin
             case .storage: .diagnosticsFilterStorage
             }
@@ -36,6 +38,7 @@ struct DiagnosticsView: View {
             case .errorsOnly: entry.level.isErrorOrNotice
             case .network: entry.category == "network"
             case .auth: entry.category == "auth"
+            case .ledger: entry.category == "ledger"
             case .checkin: entry.category == "checkin" || entry.category == "intents"
             case .storage: entry.category == "storage"
             }

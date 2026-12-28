@@ -3,6 +3,7 @@ import Foundation
 /// 单游戏工作台子专题入口。
 public enum GameSection: String, Sendable, Hashable, CaseIterable, Identifiable {
     case gacha
+    case ledger
 
     public var id: String { rawValue }
 }
@@ -14,7 +15,17 @@ public enum GameManifest {
         case .honkai2, .honkai3, .tearsOfThemis, .petitPlanet:
             []
         case .genshin, .starRail, .zzz:
-            [.gacha]
+            [.gacha, .ledger]
+        }
+    }
+
+    /// 资源月报（旅行者札记 / 开拓月历 / 绳网月报）当前仅对国服三款主力游戏开放。
+    public static func supportsLedger(game: GameID, in region: AccountRegion) -> Bool {
+        switch (game, region) {
+        case (.genshin, .cn), (.starRail, .cn), (.zzz, .cn):
+            true
+        default:
+            false
         }
     }
 

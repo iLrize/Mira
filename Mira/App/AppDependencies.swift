@@ -1,6 +1,7 @@
 import FeatureAccounts
 import FeatureCheckin
 import FeatureGacha
+import FeatureLedger
 import Foundation
 import MiraDomain
 import MiraNetwork
@@ -20,6 +21,7 @@ struct AppContainer {
     let sessionStore: any SessionStoring
     let roleStore: any RoleCacheStoring
     let preferencesStore: any AppPreferencesStoring
+    let ledgerService: any LedgerServing
     let checkinQueueRunner: CheckinQueueRunner
     let gachaSyncService: GachaSyncService
     let gachaArchiveService: GachaArchiveService
@@ -106,6 +108,7 @@ final class AppDependencies {
         )
         let cnMissionsAPI = CNMissionsAPI(pipeline: pipeline)
         let preferencesStore = AppGroupPreferencesStore.shared
+        let ledgerAPI = LedgerAPI(pipeline: pipeline)
         let gachaAuthAPI = GachaAuthAPI(pipeline: pipeline, sessionStore: keychainStore)
         let genshinGachaAPI = GenshinGachaAPI(pipeline: pipeline)
         let starRailGachaAPI = StarRailGachaAPI(pipeline: pipeline)
@@ -176,6 +179,7 @@ final class AppDependencies {
             sessionStore: keychainStore,
             roleStore: roleStore,
             preferencesStore: preferencesStore,
+            ledgerService: ledgerAPI,
             checkinQueueRunner: realCheckinRunner,
             gachaSyncService: realGachaSyncService,
             gachaArchiveService: realGachaArchiveService,

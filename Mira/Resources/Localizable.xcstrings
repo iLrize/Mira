@@ -171,6 +171,23 @@
         }
       }
     },
+    "diagnostics.filter.ledger" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ledger"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月报"
+          }
+        }
+      }
+    },
     "diagnostics.filter.network" : {
       "extractionState" : "manual",
       "localizations" : {

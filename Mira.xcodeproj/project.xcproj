@@ -72,6 +72,9 @@
           "product-name": "FeatureGacha",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "product-name": "FeatureLedger",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "MiraDomain",
           "build-phase": { "build-phase": "frameworks" },
         }, {
@@ -141,6 +144,9 @@
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "product-name": "FeatureGacha",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "FeatureLedger",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "product-name": "MiraAuthDirect",
