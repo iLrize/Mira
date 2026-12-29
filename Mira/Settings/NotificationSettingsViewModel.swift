@@ -9,6 +9,7 @@ import UserNotifications
 @Observable
 final class NotificationSettingsViewModel {
     var notificationMode: CheckinNotificationMode
+    var widgetSilentCheckinEnabled: Bool
     var staminaAlertEnabled: Bool
     var staminaAlertLeadOption: StaminaNotificationLeadOption
     var notificationAuthStatus: UNAuthorizationStatus = .notDetermined
@@ -43,12 +44,14 @@ final class NotificationSettingsViewModel {
     init(preferencesStore: any AppPreferencesStoring) {
         self.preferencesStore = preferencesStore
         self.notificationMode = preferencesStore.checkinNotificationMode()
+        self.widgetSilentCheckinEnabled = preferencesStore.widgetSilentCheckinState().isEnabled
         self.staminaAlertEnabled = preferencesStore.isStaminaAlertEnabled()
         self.staminaAlertLeadOption = preferencesStore.staminaAlertLeadOption()
     }
 
     func reload() async {
         notificationMode = preferencesStore.checkinNotificationMode()
+        widgetSilentCheckinEnabled = preferencesStore.widgetSilentCheckinState().isEnabled
         staminaAlertEnabled = preferencesStore.isStaminaAlertEnabled()
         staminaAlertLeadOption = preferencesStore.staminaAlertLeadOption()
         await refreshNotificationStatus()
@@ -72,6 +75,11 @@ final class NotificationSettingsViewModel {
             )
             notificationFeedback = String(localized: .notificationsErrorRequestFailed)
         }
+    }
+
+    func updateWidgetSilentCheckinEnabled(_ enabled: Bool) {
+        widgetSilentCheckinEnabled = enabled
+        preferencesStore.setWidgetSilentCheckinEnabled(enabled)
     }
 
     func updateStaminaAlertEnabled(_ enabled: Bool) async {

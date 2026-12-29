@@ -6,11 +6,13 @@ import UserNotifications
 struct NotificationSettingsView: View {
     let buildVariantName: String
     let notificationMode: CheckinNotificationMode
+    let widgetSilentCheckinEnabled: Bool
     let staminaAlertEnabled: Bool
     let staminaAlertLeadOption: StaminaNotificationLeadOption
     let notificationAuthStatus: UNAuthorizationStatus
     let notificationFeedback: String?
     let onSelectMode: @MainActor (CheckinNotificationMode) async -> Void
+    let onToggleWidgetSilentCheckin: @MainActor (Bool) -> Void
     let onToggleStaminaAlert: @MainActor (Bool) async -> Void
     let onSelectStaminaLeadOption: @MainActor (StaminaNotificationLeadOption) async -> Void
     let onRequestPermission: @MainActor () async -> Void
@@ -20,11 +22,13 @@ struct NotificationSettingsView: View {
     init(
         buildVariantName: String = "Mira",
         notificationMode: CheckinNotificationMode = .all,
+        widgetSilentCheckinEnabled: Bool = true,
         staminaAlertEnabled: Bool = false,
         staminaAlertLeadOption: StaminaNotificationLeadOption = .oneHourBefore,
         notificationAuthStatus: UNAuthorizationStatus = .notDetermined,
         notificationFeedback: String? = nil,
         onSelectMode: @escaping @MainActor (CheckinNotificationMode) async -> Void = { _ in },
+        onToggleWidgetSilentCheckin: @escaping @MainActor (Bool) -> Void = { _ in },
         onToggleStaminaAlert: @escaping @MainActor (Bool) async -> Void = { _ in },
         onSelectStaminaLeadOption: @escaping @MainActor (StaminaNotificationLeadOption) async -> Void = { _ in },
         onRequestPermission: @escaping @MainActor () async -> Void = {},
@@ -33,11 +37,13 @@ struct NotificationSettingsView: View {
     ) {
         self.buildVariantName = buildVariantName
         self.notificationMode = notificationMode
+        self.widgetSilentCheckinEnabled = widgetSilentCheckinEnabled
         self.staminaAlertEnabled = staminaAlertEnabled
         self.staminaAlertLeadOption = staminaAlertLeadOption
         self.notificationAuthStatus = notificationAuthStatus
         self.notificationFeedback = notificationFeedback
         self.onSelectMode = onSelectMode
+        self.onToggleWidgetSilentCheckin = onToggleWidgetSilentCheckin
         self.onToggleStaminaAlert = onToggleStaminaAlert
         self.onSelectStaminaLeadOption = onSelectStaminaLeadOption
         self.onRequestPermission = onRequestPermission
@@ -88,6 +94,14 @@ struct NotificationSettingsView: View {
             }
 
             Section {
+                Toggle(.notificationsWidgetSilentCheckin, isOn: widgetSilentCheckinBinding)
+            } header: {
+                Text(.notificationsWidgetHeader)
+            } footer: {
+                Text(.notificationsWidgetFooter)
+            }
+
+            Section {
                 stepRow(index: 1, text: String(localized: .notificationsShortcutsStep1))
                 stepRow(index: 2, text: String(localized: .notificationsShortcutsStep2))
                 stepRow(index: 3, text: String(localized: .notificationsShortcutsStep3(buildVariantName)))
@@ -108,6 +122,15 @@ struct NotificationSettingsView: View {
             get: { notificationMode },
             set: { nextMode in
                 Task { await onSelectMode(nextMode) }
+            }
+        )
+    }
+
+    private var widgetSilentCheckinBinding: Binding<Bool> {
+        Binding(
+            get: { widgetSilentCheckinEnabled },
+            set: { next in
+                onToggleWidgetSilentCheckin(next)
             }
         )
     }

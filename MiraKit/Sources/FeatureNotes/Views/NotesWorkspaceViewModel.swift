@@ -3,6 +3,10 @@ import MiraDomain
 import MiraUI
 import Observation
 
+#if canImport(WidgetKit)
+    import WidgetKit
+#endif
+
 /// 实时便笺 ViewModel：驱动「今日」摘要条与单游戏详情页，并同步校准体力通知与小组件。
 @MainActor
 @Observable
@@ -336,5 +340,8 @@ public final class NotesWorkspaceViewModel {
 
     private func reloadWidgetsIfAvailable() {
         guard enablesSystemIntegrations else { return }
+        #if canImport(WidgetKit)
+            WidgetCenter.shared.reloadAllTimelines()
+        #endif
     }
 }

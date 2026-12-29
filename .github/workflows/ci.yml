@@ -23,7 +23,7 @@ jobs:
             --configuration .swift-format \
             --strict \
             --recursive \
-            Mira MiraKit
+            Mira MiraKit MiraWidgets
 
       - name: Run MiraKit Swift Testing suites
         working-directory: MiraKit

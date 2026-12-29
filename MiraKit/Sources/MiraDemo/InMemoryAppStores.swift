@@ -39,6 +39,7 @@ public final class InMemoryNoteSnapshotCache: NoteSnapshotCaching, Sendable {
 public final class InMemoryPreferencesStore: AppPreferencesStoring, Sendable {
     private struct State: Sendable {
         var checkinNotificationMode: CheckinNotificationMode = .all
+        var widgetSilentCheckinState = WidgetSilentCheckinState()
         var noteDisplayPolicy = NoteDisplayPolicy()
         var staminaAlertEnabled = false
         var staminaAlertLeadOption: StaminaNotificationLeadOption = .oneHourBefore
@@ -54,6 +55,44 @@ public final class InMemoryPreferencesStore: AppPreferencesStoring, Sendable {
 
     public func setCheckinNotificationMode(_ mode: CheckinNotificationMode) {
         state.withLock { $0.checkinNotificationMode = mode }
+    }
+
+    public func widgetSilentCheckinState() -> WidgetSilentCheckinState {
+        state.withLock { $0.widgetSilentCheckinState }
+    }
+
+    public func setWidgetSilentCheckinEnabled(_ enabled: Bool) {
+        state.withLock {
+            let current = $0.widgetSilentCheckinState
+            $0.widgetSilentCheckinState = WidgetSilentCheckinState(
+                isEnabled: enabled,
+                lastCompletedDay: current.lastCompletedDay,
+                lastAttemptTimestamp: current.lastAttemptTimestamp
+            )
+        }
+    }
+
+    public func recordWidgetSilentCheckinAttempt(allCompletedToday: Bool, now: Date) {
+        state.withLock {
+            let current = $0.widgetSilentCheckinState
+            let completedDay = allCompletedToday ? MiHoYoClock.shanghaiDateString(for: now) : current.lastCompletedDay
+            $0.widgetSilentCheckinState = WidgetSilentCheckinState(
+                isEnabled: current.isEnabled,
+                lastCompletedDay: completedDay,
+                lastAttemptTimestamp: now.timeIntervalSince1970
+            )
+        }
+    }
+
+    public func markCheckinCompletedToday(now: Date) {
+        state.withLock {
+            let current = $0.widgetSilentCheckinState
+            $0.widgetSilentCheckinState = WidgetSilentCheckinState(
+                isEnabled: current.isEnabled,
+                lastCompletedDay: MiHoYoClock.shanghaiDateString(for: now),
+                lastAttemptTimestamp: now.timeIntervalSince1970
+            )
+        }
     }
 
     public func noteDisplayPolicy() -> NoteDisplayPolicy {

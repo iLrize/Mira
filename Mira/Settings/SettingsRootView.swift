@@ -119,12 +119,16 @@ struct SettingsRootView: View {
                 NotificationSettingsView(
                     buildVariantName: buildVariantName,
                     notificationMode: notificationViewModel.notificationMode,
+                    widgetSilentCheckinEnabled: notificationViewModel.widgetSilentCheckinEnabled,
                     staminaAlertEnabled: notificationViewModel.staminaAlertEnabled,
                     staminaAlertLeadOption: notificationViewModel.staminaAlertLeadOption,
                     notificationAuthStatus: notificationViewModel.notificationAuthStatus,
                     notificationFeedback: notificationViewModel.notificationFeedback,
                     onSelectMode: { nextMode in
                         await notificationViewModel.updateNotificationMode(nextMode)
+                    },
+                    onToggleWidgetSilentCheckin: { enabled in
+                        notificationViewModel.updateWidgetSilentCheckinEnabled(enabled)
                     },
                     onToggleStaminaAlert: { enabled in
                         await notificationViewModel.updateStaminaAlertEnabled(enabled)

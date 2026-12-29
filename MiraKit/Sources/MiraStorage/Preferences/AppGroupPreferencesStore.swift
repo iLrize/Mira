@@ -1,12 +1,14 @@
 import Foundation
 import MiraDomain
 
-/// 基于 App Group `UserDefaults` 的跨进程偏好存储实现。
 public struct AppGroupPreferencesStore: AppPreferencesStoring, Sendable {
     public static let shared = AppGroupPreferencesStore()
 
     private enum Keys {
         static let checkinNotificationMode = "mira.checkinNotificationMode"
+        static let widgetSilentCheckinEnabled = "mira.widgetSilentCheckinEnabled"
+        static let widgetSilentCheckinLastCompletedDay = "mira.widgetSilentCheckinLastCompletedDay"
+        static let widgetSilentCheckinLastAttemptTs = "mira.widgetSilentCheckinLastAttemptTs"
         static let noteOrderedRoleKeys = "mira.notes.orderedRoleKeys"
         static let noteHiddenRoleKeys = "mira.notes.hiddenRoleKeys"
         static let staminaAlertEnabled = "mira.notes.staminaAlertEnabled"
@@ -34,6 +36,39 @@ public struct AppGroupPreferencesStore: AppPreferencesStoring, Sendable {
 
     public func setCheckinNotificationMode(_ mode: CheckinNotificationMode) {
         defaults.set(mode.rawValue, forKey: Keys.checkinNotificationMode)
+    }
+
+    public func widgetSilentCheckinState() -> WidgetSilentCheckinState {
+        let store = defaults
+        let enabled: Bool =
+            if store.object(forKey: Keys.widgetSilentCheckinEnabled) == nil {
+                true
+            } else {
+                store.bool(forKey: Keys.widgetSilentCheckinEnabled)
+            }
+        return WidgetSilentCheckinState(
+            isEnabled: enabled,
+            lastCompletedDay: store.string(forKey: Keys.widgetSilentCheckinLastCompletedDay),
+            lastAttemptTimestamp: store.double(forKey: Keys.widgetSilentCheckinLastAttemptTs)
+        )
+    }
+
+    public func setWidgetSilentCheckinEnabled(_ enabled: Bool) {
+        defaults.set(enabled, forKey: Keys.widgetSilentCheckinEnabled)
+    }
+
+    public func recordWidgetSilentCheckinAttempt(allCompletedToday: Bool, now: Date) {
+        let store = defaults
+        store.set(now.timeIntervalSince1970, forKey: Keys.widgetSilentCheckinLastAttemptTs)
+        if allCompletedToday {
+            store.set(MiHoYoClock.shanghaiDateString(for: now), forKey: Keys.widgetSilentCheckinLastCompletedDay)
+        }
+    }
+
+    public func markCheckinCompletedToday(now: Date) {
+        let store = defaults
+        store.set(MiHoYoClock.shanghaiDateString(for: now), forKey: Keys.widgetSilentCheckinLastCompletedDay)
+        store.set(now.timeIntervalSince1970, forKey: Keys.widgetSilentCheckinLastAttemptTs)
     }
 
     public func noteDisplayPolicy() -> NoteDisplayPolicy {

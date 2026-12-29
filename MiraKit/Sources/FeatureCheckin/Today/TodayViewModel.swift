@@ -137,6 +137,7 @@ public final class TodayViewModel {
             cnMissionSummaries = summaries
             lastLoadedAt = Date()
             lastError = nil
+            syncWidgetCompletionFlagIfAllSigned()
         } catch is CancellationError {
             return
         } catch {
@@ -181,6 +182,7 @@ public final class TodayViewModel {
             ) { [weak self] target, state in
                 await self?.applyStateUpdate(target: target, state: state)
             }
+            syncWidgetCompletionFlagIfAllSigned()
         } catch is CancellationError {
             return
         } catch {
@@ -197,6 +199,7 @@ public final class TodayViewModel {
                 timeoutSeconds: 15
             )
             applyStateUpdate(target: item.target, state: resultState)
+            syncWidgetCompletionFlagIfAllSigned()
         } catch is CancellationError {
             applyStateUpdate(target: item.target, state: .idle)
         } catch {
@@ -241,6 +244,12 @@ public final class TodayViewModel {
 
     public func recentLogs() async -> [CheckinLog] {
         await queueRunner.recentLogs(limit: 2_000)
+    }
+
+    private func syncWidgetCompletionFlagIfAllSigned() {
+        if !items.isEmpty && activePendingItems.isEmpty {
+            preferencesStore?.markCheckinCompletedToday()
+        }
     }
 
     private func applyStateUpdate(target: CheckinTarget, state: CheckinTaskRunState) {

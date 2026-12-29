@@ -318,6 +318,7 @@ public actor CheckinQueueRunner {
             failedCount: failed
         )
         if !targets.isEmpty && summary.failedCount == 0 && summary.needsCaptchaCount == 0 {
+            preferencesStore?.markCheckinCompletedToday()
         }
         return summary
     }

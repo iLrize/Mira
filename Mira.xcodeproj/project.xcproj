@@ -41,11 +41,53 @@
         },
       ],
     }, {
+      "kind": "folder",
+      "path": "MiraWidgets",
+      "target-membership": [
+        "MiraDirectWidgets",
+        "MiraWidgets",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "MiraWidgets",
+          "exclusions": [
+            "Info.plist",
+            "MiraWidgets.entitlements",
+          ],
+        }, {
+          "target": "MiraDirectWidgets",
+          "exclusions": [
+            "Info.plist",
+            "MiraWidgets.entitlements",
+          ],
+        },
+      ],
+    }, {
+      "kind": "group",
+      "name": "Frameworks",
+      "children": [
+        {
+          "path": "<SDK>/System/Library/Frameworks/WidgetKit.framework",
+          "target-membership": [
+            "MiraWidgets/frameworks",
+            "MiraDirectWidgets/frameworks",
+          ],
+        }, {
+          "path": "<SDK>/System/Library/Frameworks/SwiftUI.framework",
+          "target-membership": [
+            "MiraWidgets/frameworks",
+            "MiraDirectWidgets/frameworks",
+          ],
+        },
+      ],
+    }, {
       "kind": "group",
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/Mira.app", "id": "C503654530E3D4BD00A91B53", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/MiraWidgets.appex", "id": "C503655630E3DFB600A91B53", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Mira/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
         { "path": "<PRODUCTS>/MiraDirect.app", "id": "C503657830E3DFCB00A91B53", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/MiraDirectWidgets.appex", "id": "C503659630E3E06000A91B53", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "MiraDirect/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
       ],
     },
     { "path": "Config/Signing.xcconfig" },
@@ -56,10 +98,18 @@
       "id": "C503654430E3D4BD00A91B53",
       "product": "Products/Mira.app",
       "product-type": "application",
+      "dependencies": [
+        "MiraWidgets",
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
         "resources",
+        {
+          "kind": "copy",
+          "name": "Embed Foundation Extensions",
+          "bundle-base-path": "plugins-directory",
+        },
       ],
       "package-product-members": [
         {
@@ -136,10 +186,18 @@
       "id": "C503656D30E3DFCB00A91B53",
       "product": "Products/MiraDirect.app",
       "product-type": "application",
+      "dependencies": [
+        "MiraDirectWidgets",
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
         "resources",
+        {
+          "kind": "copy",
+          "name": "Embed Foundation Extensions",
+          "bundle-base-path": "plugins-directory",
+        },
       ],
       "package-product-members": [
         {
@@ -210,6 +268,132 @@
           "$(inherited)",
           "MIRA_DIRECT_AUTH",
         ],
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
+        "SWIFT_UPCOMING_FEATURE_INFER_ISOLATED_CONFORMANCES": "YES",
+        "SWIFT_UPCOMING_FEATURE_NONISOLATED_NONSENDING_BY_DEFAULT": "YES",
+        "SWIFT_VERSION": "6.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+      },
+    }, {
+      "name": "MiraWidgets",
+      "id": "C503655530E3DFB600A91B53",
+      "product": "Products/MiraWidgets.appex",
+      "product-type": "app-extension",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "package-product-members": [
+        {
+          "product-name": "FeatureCheckin",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "FeatureNotes",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "MiraDomain",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "MiraNetwork",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "MiraStorage",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "MiraUI",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+        "CODE_SIGN_ENTITLEMENTS": "MiraWidgets/MiraWidgets.entitlements",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "MiraWidgets/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Mira",
+        "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+          "@executable_path/../../Frameworks",
+        ],
+        "MARKETING_VERSION": "0.2.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "site.lrize.mira.widgets",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "REGISTER_APP_GROUPS": "YES",
+        "SKIP_INSTALL": "YES",
+        "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
+        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
+        "SUPPORTS_MACCATALYST": "NO",
+        "SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD": "NO",
+        "SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD": "NO",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
+        "SWIFT_UPCOMING_FEATURE_INFER_ISOLATED_CONFORMANCES": "YES",
+        "SWIFT_UPCOMING_FEATURE_NONISOLATED_NONSENDING_BY_DEFAULT": "YES",
+        "SWIFT_VERSION": "6.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+      },
+    }, {
+      "name": "MiraDirectWidgets",
+      "id": "C503658D30E3E06000A91B53",
+      "product": "Products/MiraDirectWidgets.appex",
+      "product-type": "app-extension",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "package-product-members": [
+        {
+          "product-name": "FeatureCheckin",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "FeatureNotes",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "MiraDomain",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "MiraNetwork",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "MiraStorage",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "MiraUI",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+        "CODE_SIGN_ENTITLEMENTS": "MiraWidgets/MiraWidgets.entitlements",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "MiraWidgets/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Mira Direct",
+        "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+          "@executable_path/../../Frameworks",
+        ],
+        "MARKETING_VERSION": "0.2.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "site.lrize.mira.direct.widgets",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "REGISTER_APP_GROUPS": "YES",
+        "SKIP_INSTALL": "YES",
+        "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
+        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
+        "SUPPORTS_MACCATALYST": "NO",
+        "SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD": "NO",
+        "SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD": "NO",
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
         "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
         "SWIFT_EMIT_LOC_STRINGS": "YES",

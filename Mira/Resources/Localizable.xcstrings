@@ -18,6 +18,40 @@
         }
       }
     },
+    "checkin.intent.return.summary.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable only when passing the check-in summary to a subsequent Shortcuts action."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在需要将签到摘要传给下一个快捷指令动作时开启；关闭可避免单步运行时弹出快捷指令输出浮窗。"
+          }
+        }
+      }
+    },
+    "checkin.intent.return.summary.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Output Summary to Next Action"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向后续快捷指令输出摘要文本"
+          }
+        }
+      }
+    },
     "checkin.intent.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -779,6 +813,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通知与自动化"
+          }
+        }
+      }
+    },
+    "notifications.widget.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skips automatically once all check-ins are done today; notifies on new check-ins or issues."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当日已签完后自动跳过；产生新签到或需验证时按上方策略通知。"
+          }
+        }
+      }
+    },
+    "notifications.widget.header" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Screen Widgets"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "桌面小组件"
+          }
+        }
+      }
+    },
+    "notifications.widget.silent.checkin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silent Check-In on Widget Refresh"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小组件刷新时静默签到"
           }
         }
       }
