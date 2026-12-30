@@ -14,9 +14,13 @@ struct WelcomeView: View {
                 Spacer()
 
                 VStack(spacing: MiraSpacing.small) {
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 52, weight: .semibold))
-                        .foregroundStyle(MiraSemanticColor.accent)
+                    Image(.appBrandMark)
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 84, height: 84)
+                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
                         .accessibilityHidden(true)
                     Text(verbatim: "Mira")
                         .font(.largeTitle.weight(.bold))
